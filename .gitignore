@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+.vercel/
+.env*
+/edge
+/compare
+*.log
+*-test.npz
+gate.json
+selection.json
+sweep.json
+weights/temp-*.bin
+weights/gt*.bin
+weights/t[0-9]*.bin
+!weights/t56a.bin

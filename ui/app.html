@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101019"><title>Bank · Live advisor for 2–12</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><g transform="rotate(-14 20 20)"><rect x="4" y="4" width="32" height="32" rx="8" fill="#ad90ff"/><path stroke="#17132b" stroke-width="5.4" stroke-linecap="round" d="M13 13h.01M27 13h.01M13 27h.01M27 27h.01M20 20h.01"/></g></svg>Bank</div>
+<span class="subbrand">Live advisor</span>
+<div class="actions"><button class="quiet" id="help" aria-label="How to play"><i data-i="help"></i><span>How to play</span></button><button id="new"><i data-i="plus"></i>New game</button></div>
+</div></header>
+<main class="wrap">
+<section aria-label="Game progress" class="progress">
+<div class="round">Round <strong id="round"></strong><span>/ 15</span></div>
+<div id="track" aria-hidden="true"></div>
+<div class="rollcount"><i data-i="die"></i>Roll <strong id="rolls"></strong></div>
+<button id="undo" class="quiet"><i data-i="undo"></i>Undo</button>
+</section>
+<section class="hero" aria-label="Live recommendation" aria-live="polite">
+<!--DICE-->
+<div class="decision">
+<div class="caps"><i data-i="stars"></i><span id="label"></span><button id="info" aria-label="Recommendation details"><i data-i="info"></i></button></div>
+<h1 id="advice"></h1><p id="reason"></p>
+</div>
+<div class="pot"><div class="caps"><i data-i="coin"></i>Current pot</div><strong id="pot"></strong><p id="risk"></p></div>
+</section>
+<div class="grid">
+<section class="panel entry">
+<div class="title"><h2><i data-i="dice"></i><span id="enter">Enter roll</span></h2><span class="phase" id="phase"></span></div>
+<div id="picker">
+<div class="diceRow" role="group" aria-label="First die"><span>Die 1</span><div id="die1"></div></div>
+<div class="diceRow" role="group" aria-label="Second die"><span>Die 2</span><div id="die2"></div></div>
+<button class="primary" id="log"></button>
+</div>
+<div id="summary" hidden><h3></h3><p></p><button id="advance" class="primary"></button></div>
+</section>
+<section class="panel players">
+<div class="title"><h2><i data-i="users"></i>Players <span id="people"></span></h2><button id="edit" class="quiet"><i data-i="edit"></i>Edit game</button></div>
+<div id="seats"></div>
+</section>
+</div>
+<section class="panel activity">
+<div class="title"><h2><i data-i="history"></i>Game log</h2><button class="quiet" id="full">View all<i data-i="right"></i></button></div>
+<div id="latest"></div>
+</section>
+<footer><span id="save"></span><span id="format"></span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="head"><form id="form"><div class="title"><h2 id="head"></h2><button class="quiet" type="button" id="close" aria-label="Close"><i data-i="close"></i></button></div><div id="body"></div></form></dialog>
+<div id="status" role="status" class="sr"></div>
+<script>/*MODEL*/
+/*APP*/</script></body></html>
