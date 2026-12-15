@@ -1,26 +1,40 @@
 # Bank Advisor
 
-A live scorekeeper and Bank or Roll advisor for 2–12 players and 15 rounds. The model runs locally in the browser. Open [public/index.html](public/index.html) offline after downloading the repository, or serve the public directory with `python -m http.server 8080 --directory public`.
+**[Open Bank Advisor](https://bank.korsos.com/)** · 2–12 players · 15 rounds · No account or install required
 
-## Playing
+Bank Advisor keeps score while you play the dice game **Bank** with two real dice. Enter each roll on a phone or laptop. The app tracks the shared pot and everyone's scores, then recommends **Bank** or **Roll** for the first player in the list.
 
-Start a new game or edit the current position. Your seat comes first. Enter scores including points already banked. Log each pair of dice. During the first three rolls a seven adds 70, and doubles count at face value. After that, a seven ends the round and doubles double the pot.
+The choice is whether to lock in the pot now or risk losing it for a chance to earn more. The advisor uses a model trained on simulated games to decide which move gives you a better chance of finishing first. The same pot can call for different moves depending on the standings, who's still playing and how many rounds remain.
 
-Read the recommendation before players announce their simultaneous choices. Mark each player who banks. Everyone who banks receives the full pot, which stays available to the others. Log the remaining rolls and advance to the next round. Undo reverses the most recent event. The app stores the game in local browser storage. It does not send player names or scores to a server.
+## An example from the last round
 
-### Analytics and privacy
+You have **800 points**. Jules leads with **960**. Everyone else has banked, and the pot is **160**.
 
-The two production hosts, `bank.korsos.com` and `bank-advisor.vercel.app`, use Vercel Web Analytics. Offline copies, local development and preview hosts skip analytics. Global Privacy Control and Do Not Track also disable it. The app removes URL query strings and fragments from the URL it reports.
+- **Bank** and you tie Jules at 960.
+- **Roll** and a seven costs you the round. Every other roll puts you ahead if you bank next. With two fair dice, that's a **5 in 6 chance of winning outright**.
 
-In addition to visits and page views, the app sends three milestones. [Vercel custom events](https://vercel.com/docs/analytics/custom-events) require a supported plan. The only custom property is `players`, the table size at that milestone. Names, scores, rolls, recommendations and game history stay on the device.
+![Bank Advisor recommends Roll in round 15 with 160 in the pot and all three opponents banked.](docs/bank-advisor.png)
 
-| Event | First occurrence in a saved game |
-|---|---|
-| Game Started | A roll is logged or a position with rolls is saved |
-| Recommendation Shown | The advisor can make its first Bank or Roll recommendation |
-| Game Completed | Round 15 ends, including by a bust |
+Say the next roll is a 2 and a 3. The pot grows to 165. Now the advisor says **Bank** because 965 wins the game.
 
-The app stores milestone flags with the game so that undo and reload do not resend events. New game resets them. An edited position can skip milestones, so these counts describe usage, not win rates.
+## Play at the table
+
+1. Choose **New game**, enter the names and put yourself first. Already playing? Choose **Edit game** and enter the round, roll count, pot and current scores. Include any points already banked this round.
+2. Roll two dice together, select both faces and tap **Log roll**. On a keyboard, type both numbers and press Enter.
+3. After the three opening rolls, read the recommendation before anyone announces their decision. Tap the **ⓘ** beside it for details.
+4. Tap **Bank** beside each player who cashes out. Keep logging rolls for everyone still in. **Undo** reverses the last action.
+
+### Rules used here
+
+Everyone starts each round with a shared pot of zero. For the first three rolls, add the dice to the pot. A seven adds 70 points, and doubles count at face value.
+
+From the fourth roll on, a seven ends the round and unbanked players earn zero for that round. Doubles double the pot. Other rolls add their sum. A player who banks scores the full pot and sits out for the rest of the round. The pot stays intact for everyone else. The round also ends when everyone banks. Highest score after 15 rounds wins.
+
+## How the advisor decides
+
+One reinforcement learning model handles every table size. It compares banking and rolling using the pot, the stage of the game, the scores and which players have banked. An explicit final-round rule handles cases like the tie above, where the outcome of banking is known. For less clear-cut decisions, the recommendation is an estimate. Its accuracy depends in part on how the other players behave.
+
+The model runs in your browser. To use it offline, download this repository and open [public/index.html](public/index.html). The file includes the trained model. You can also serve it locally with `python -m http.server 8080 --directory public`.
 
 ### Adapt to early banking
 
@@ -30,7 +44,7 @@ The correction looks at banked pots of 260 points or less, the number of rolls p
 
 ## Simulation results
 
-The target matchup has one advisor, a four-player specialist and two opponents independently drawn from a mixture of pot thresholds, fixed waits and score-aware rules. Results below use 60,000 games per advisor with the same dice and scripted opponents. Winners split one point on ties.
+These tests measure how often each advisor finishes first. Bank Plus is the base model. Adaptive adds the early-banking adjustment. Each plays against a model trained specifically for four players (the specialist) and two simulated opponents that use pot thresholds, fixed waits or score-aware rules. Results below use 60,000 games per advisor with the same dice and scripted opponents. Winners split one point on ties.
 
 | Advisor | Advisor share | Specialist share | Advisor lead |
 |---|---:|---:|---:|
@@ -48,6 +62,20 @@ The advisor’s own share increased by 1.60 percentage points (approximate paire
 | Reactive mix | 15,000 | 39.44% | 36.83% |
 
 Against three mixed scripted players without the specialist, the scores were 61.93% and 61.87%, effectively tied. This is a targeted change. Human performance is unknown. See [holdout.json](holdout.json) for uncertainty and all tests. Each half field is an approximate 95% half-width for Monte Carlo sampling with the trained policies fixed.
+
+## Analytics and privacy
+
+The two production hosts, `bank.korsos.com` and `bank-advisor.vercel.app`, use Vercel Web Analytics. Offline copies, local development and preview hosts skip analytics. Global Privacy Control and Do Not Track also disable it. The app removes URL query strings and fragments from the URL it reports.
+
+In addition to visits and page views, the app sends three milestones. [Vercel custom events](https://vercel.com/docs/analytics/custom-events) require a supported plan. The only custom property is `players`, the table size at that milestone. Names, scores, rolls, recommendations and game history stay on the device.
+
+| Event | First occurrence in a saved game |
+|---|---|
+| Game Started | A roll is logged or a position with rolls is saved |
+| Recommendation Shown | The advisor can make its first Bank or Roll recommendation |
+| Game Completed | Round 15 ends, including by a bust |
+
+The app stores milestone flags with the game so that undo and reload do not resend events. New game resets them. An edited position can skip milestones, so these counts describe usage, not win rates.
 
 ## Training and verification
 
@@ -73,4 +101,6 @@ python gates.py
 python select_edge.py
 ```
 
-The source templates live in ui/ and inference.js. After editing them, run `python build.py` and commit public/index.html with the changes.
+The source templates live in `ui/` and `inference.js`. After editing them, run `python build.py` and commit `public/index.html` with the changes.
+
+The favicons, home-screen icons and link preview are already in `public/`. To regenerate them after changing the header logo or dice artwork, run `node ui/export-brand.mjs` after the HTML build. This optional step uses Inkscape, ImageMagick 7 and the Liberation Sans font.
