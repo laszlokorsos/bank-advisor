@@ -34,11 +34,40 @@ try{
  if(Array.isArray(raw)&&raw.length&&raw.at(-1).s?.scores?.length>=2&&raw.at(-1).s.scores.length<=12)timeline=raw;
 }catch(e){storage=false}
 const current=()=>timeline.at(-1).s;
+function initAnalytics(){
+ if(!['https://bank.korsos.com','https://bank-advisor.vercel.app'].includes(location.origin))return;
+ if(navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ try{
+  if(localStorage.getItem('va-disable'))return;
+  window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+  // One page. Never forward query strings or URL fragments.
+  window.va('beforeSend',event=>({...event,url:location.origin+'/'}));
+  const script=document.createElement('script');
+  script.async=true;
+  script.src='/_vercel/insights/script.js';
+  document.head.appendChild(script);
+  return true;
+ }catch{return false}
+}
+const analyticsEnabled=initAnalytics();
+function trackProgress(s){
+ if(!analyticsEnabled||!s.rolls)return;
+ // The first row survives undo and reload, and is replaced on New game.
+ const seen=timeline[0].milestones??=[];
+ function once(name){
+  if(seen.includes(name))return;
+  seen.push(name);
+  try{window.va('event',{name,data:{players:s.names.length}})}catch{}
+ }
+ once('Game Started');
+ if(s.rolls>=3&&!s.ended&&!s.out[0])once('Recommendation Shown');
+ if(s.rd===15&&s.ended)once('Game Completed');
+}
 function save(){
  try{localStorage.setItem(storeKey,JSON.stringify(timeline));storage=true}catch(e){storage=false}
 }
 function commit(s,event){
- timeline.push({s,event});save();choice=[0,0];render();$('status').textContent=event.text;
+ timeline.push({s,event});trackProgress(s);save();choice=[0,0];render();$('status').textContent=event.text;
 }
 function undo(){
  if(timeline.length>1){timeline.pop();save();choice=[0,0];render();$('status').textContent='Last action undone'}
@@ -249,7 +278,7 @@ $('close').onclick=()=>$('dialog').close();
 $('undo').onclick=undo;$('log').onclick=record;$('info').onclick=explain;
 $('advance').onclick=()=>current().rd===15?setup(true):advance();
 $('full').onclick=()=>dialog('Game log',timeline.slice().reverse().map(entry).join(''));
-$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Select one face in each row and tap Log roll. On a keyboard, type both numbers and press Enter. Use Undo to reverse the last action or Edit game to enter your current position.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Game data stays in this browser. Tap the info icon beside a recommendation to review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>');
+$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Select one face in each row and tap Log roll. On a keyboard, type both numbers and press Enter. Use Undo to reverse the last action or Edit game to enter your current position.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Names, scores and rolls stay in this browser. Tap the info icon beside a recommendation to review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>'+(analyticsEnabled?'<h3>Privacy</h3><p>Vercel counts visits and game milestones on this site. Each milestone includes only the player count. Enable Global Privacy Control or Do Not Track in your browser to opt out.</p>':''));
 document.addEventListener('keydown',e=>{
  if($('dialog').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  if(e.key.toLowerCase()==='z'){undo();return}

@@ -8,6 +8,20 @@ Start a new game or edit the current position. Your seat comes first. Enter scor
 
 Read the recommendation before players announce their simultaneous choices. Mark each player who banks. Everyone who banks receives the full pot, which stays available to the others. Log the remaining rolls and advance to the next round. Undo reverses the most recent event. The app stores the game in local browser storage. It does not send player names or scores to a server.
 
+### Analytics and privacy
+
+The two production hosts, `bank.korsos.com` and `bank-advisor.vercel.app`, use Vercel Web Analytics. Offline copies, local development and preview hosts skip analytics. Global Privacy Control and Do Not Track also disable it. The app removes URL query strings and fragments from the URL it reports.
+
+In addition to visits and page views, the app sends three milestones. [Vercel custom events](https://vercel.com/docs/analytics/custom-events) require a supported plan. The only custom property is `players`, the table size at that milestone. Names, scores, rolls, recommendations and game history stay on the device.
+
+| Event | First occurrence in a saved game |
+|---|---|
+| Game Started | A roll is logged or a position with rolls is saved |
+| Recommendation Shown | The advisor can make its first Bank or Roll recommendation |
+| Game Completed | Round 15 ends, including by a bust |
+
+The app stores milestone flags with the game so that undo and reload do not resend events. New game resets them. An edited position can skip milestones, so these counts describe usage, not win rates.
+
 ### Adapt to early banking
 
 At four-player tables, New game and Edit game include an **Adapt to early banking** switch. It defaults to on. Turn it off to use the original Bank Plus policy, especially if opponents tend to adjust to the standings. Other table sizes always use Bank Plus.
@@ -49,7 +63,7 @@ python evaluate.py baseline
 python evaluate.py current
 ```
 
-For optional browser checks, install Playwright and Chromium at /usr/bin/chromium. Run `python ui/test_sizes.py` and `python ui/test_live.py`.
+For optional browser checks, install Playwright and Chromium at /usr/bin/chromium. Run `python ui/test_sizes.py`, `python ui/test_live.py` and `python ui/test_analytics.py`. The analytics test intercepts all requests locally.
 
 To repeat adjustment training in a fresh copy after compiling, run the commands below, then rebuild and repeat the verification commands. Training overwrites local checkpoints and may vary by CPU and numerical libraries.
 
