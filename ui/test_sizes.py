@@ -20,6 +20,21 @@ with sync_playwright() as pw:
         assert page.locator('.roster:visible').count()==n
         assert page.locator('#adaptive').is_visible()==(n==4)
         if n==12:
+            page.set_viewport_size({'width':320,'height':568})
+            # The editor can scroll, but Save and validation should stay in view.
+            def visible_in_editor(selector):
+                return page.locator(selector).evaluate('''element=>{
+                    const r=element.getBoundingClientRect();
+                    const atPoint=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                    return r.top>=0 && r.bottom<=innerHeight && element.contains(atPoint);
+                }''')
+            assert visible_in_editor('#body .primary')
+            page.locator('#name1').fill('You')
+            page.locator('#body .primary').click()
+            assert visible_in_editor('#err') and 'different name' in page.inner_text('#err')
+            page.locator('#name1').fill('AlexandriaMorgan')
+            page.locator('#name11').fill('Chris')
+            assert visible_in_editor('#body .primary')
             page.screenshot(path='/tmp/edit12.png')
         page.locator('#body .primary').click()
         count(n)

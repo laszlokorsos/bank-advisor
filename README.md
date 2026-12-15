@@ -20,9 +20,9 @@ Say the next roll is a 2 and a 3. The pot grows to 165. Now the advisor says **B
 ## Play at the table
 
 1. Choose **New game**, enter the names and put yourself first. Already playing? Choose **Edit game** and enter the round, roll count, pot and current scores. Include any points already banked this round.
-2. Roll two dice together, select both faces and tap **Log roll**. On a keyboard, type both numbers and press Enter.
-3. After the three opening rolls, read the recommendation before anyone announces their decision. Tap the **ⓘ** beside it for details.
-4. Tap **Bank** beside each player who cashes out. Keep logging rolls for everyone still in. **Undo** reverses the last action.
+2. Roll two dice together and select one face in each row. The button previews the new pot or warns of a bust. Tap it to log the roll. On a keyboard, type both numbers and press Enter.
+3. After the three opening rolls, read the recommendation before anyone announces their decision. Tap the recommendation label to see the odds for the next roll.
+4. Tap **Bank** beside each player who cashes out. Keep logging rolls for everyone still in. The last pair appears beside the roll count. Tap **Undo** or press **Z** to reverse a mistake.
 
 ### Rules used here
 

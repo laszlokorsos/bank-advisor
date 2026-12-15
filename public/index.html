@@ -28,6 +28,7 @@
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 50% 0%,#171426,transparent 65%),var(--bg);min-height:100vh;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
 button{border:1px solid #393846;border-radius:10px;background:#22222e;cursor:pointer;font-size:14px;font-weight:600;min-height:40px;padding:0 15px;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:background .12s,border-color .12s,transform .12s;touch-action:manipulation}
 button:not(:disabled):hover{border-color:#9584c2;background-color:#302c42}
 button:not(:disabled):active{transform:translateY(1px)}
@@ -44,8 +45,8 @@ header{border-bottom:1px solid #ffffff10;background:#101018cc}
 .brand{gap:10px;font-size:29px;font-weight:770;letter-spacing:-1.5px}
 .subbrand{border-left:1px solid #373642;margin-left:19px;padding:1px 0 1px 18px;font-weight:500;letter-spacing:.1px;color:var(--muted)}
 .actions{margin-left:auto;gap:24px}
-.quiet,#info{padding:0;border:0;background:transparent;color:#b8b5ca}
-.quiet:not(:disabled):hover,#info:hover{background:transparent;color:white}
+.quiet{padding:0;border:0;background:transparent;color:#b8b5ca}
+.quiet:not(:disabled):hover{background:transparent;color:white}
 .progress{gap:24px;height:88px}
 .round{gap:6px;font-weight:650;font-size:19px;letter-spacing:-.35px}
 .round span{color:var(--muted);font-weight:500}
@@ -53,38 +54,51 @@ header{border-bottom:1px solid #ffffff10;background:#101018cc}
 #track b{height:6px;background:#30303f;flex:1;border-radius:5px}
 #track .done{background:#a486ff}
 #track .current{background:#d9cbff;box-shadow:0 0 10px #ab87ff99}
-.rollcount{gap:5px;font-weight:550}
-.rollcount i{margin-right:3px;color:var(--accent)}
-#undo{padding-left:22px;border-left:1px solid #33323d;border-radius:0;min-height:22px}
-.hero{position:relative;isolation:isolate;border:1px solid #50416d;overflow:hidden;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:34px 40px;min-height:224px;background:radial-gradient(ellipse at 54% 104%,#44288180,transparent 62%),linear-gradient(110deg,#241d3e,#312356 60%,#201c37)}
+.rollcount{gap:5px;font-weight:550;white-space:nowrap}
+#last{margin-left:5px}
+#last .face{width:20px;height:20px;background:#c9b5ff}
+#undo{min-height:42px;position:relative;padding-left:20px}
+#undo:before{position:absolute;content:"";width:1px;height:22px;background:#33323d;left:0}
+.hero{container-type:inline-size;position:relative;isolation:isolate;border:1px solid #50416d;overflow:hidden;border-radius:22px;display:flex;align-items:center;justify-content:space-between;padding:34px 40px;min-height:224px;background:radial-gradient(ellipse at 54% 104%,#44288180,transparent 62%),linear-gradient(110deg,#241d3e,#312356 60%,#201c37)}
 .art{height:100%;width:46%;object-fit:contain;position:absolute;left:53%;top:50%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
 .caps{gap:9px;font-weight:700;font-size:12px;letter-spacing:1.55px;text-transform:uppercase;color:#ded6f6}
 .decision{max-width:37%;--tone:var(--mint)}
-.decision .caps>i{color:var(--tone)}
+.decision .caps>i:first-child{color:var(--tone)}
 .caps i svg{width:20px;height:20px}
-#info{min-height:26px;width:26px;margin-left:-6px}
-#info svg{width:16px;height:16px}
+#info{min-height:42px;background:none;border:0;padding:0;margin:-8px 0;text-align:left}
+#info i:last-child{color:#c9c1df}
+#info i:last-child svg{width:17px;height:17px}
+#info:hover,#info:hover i:last-child{color:#fff}
+#info:hover span{text-decoration:underline;text-underline-offset:4px}
 h1,.pot strong{font-size:clamp(54px,6.6vw,80px);font-weight:750;letter-spacing:-.055em;line-height:1.06;margin:8px 0 13px;display:block}
 h1{color:var(--tone)}
 h1.small{font-size:clamp(32px,4.3vw,53px);margin:15px 0}
 .hero p{font-size:15px;color:#e0daef;line-height:1.5;font-weight:450}
-.pot{width:21%;padding-left:3.8%;position:relative}
+.pot{width:24%;padding-left:3.5%;position:relative;min-width:0}
+.pot strong{overflow-wrap:anywhere;font-size:min(clamp(54px,6.6vw,80px),35cqw / var(--digits))}
 .pot:before{content:"";position:absolute;left:0;top:4%;height:92%;width:1px;background:#fff2}
 .pot .caps{height:26px}
 .pot .caps i{color:var(--gold)}
 #risk{color:#c9c1df}
-.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin:20px 0}
+#risk.risky{color:#ffd6a8}
+#risk.risky:before{content:"";display:inline-block;background:currentColor;width:6px;height:6px;margin:0 7px 2px 0;border-radius:50%}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin:20px 0}
 .panel,dialog{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:var(--pad)}
 .title,footer{justify-content:space-between}
 .title{min-height:31px;gap:10px}
-.title .quiet{min-height:30px;font-size:13px;gap:6px}
+.title .quiet{min-height:40px;font-size:13px;gap:6px}
 .title .quiet svg{width:16px;height:16px}
 h2{gap:10px;font-size:20px;letter-spacing:-.55px;line-height:1.25}
 h2 i{color:var(--accent)}
 h2 i svg{height:22px;width:22px}
 .phase{font-size:12px;font-weight:600;color:#c2aaff;background:#a281ff18;border-radius:30px;padding:5px 11px}
 .entry{display:flex;flex-direction:column}
-#picker{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:25px 0 3px}
+#log:disabled{background:#2b2b39;color:#aaa8bf;opacity:1}
+#log.bust{background:#ffabbc;color:#3f1024}
+#log.bust:hover{background:#ffc0cd}
+#log svg{width:17px}
+.diceRow.next>span{color:#d5bcff;font-weight:700}
+#picker{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:20px 0 3px}
 .diceRow>span{width:12%;font-size:14px;color:#c9c7d9;font-weight:500}
 .diceRow>div{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;flex:1}
 .diceRow button{padding:0;aspect-ratio:1;width:100%;max-width:59px;background:#292935;border:1px solid #40404f;border-radius:12px;min-height:0;box-shadow:0 3px 0 #11111a}
@@ -94,24 +108,29 @@ h2 i svg{height:22px;width:22px}
 .primary{width:100%;min-height:50px;background:#b69aff;color:#1c1330;font-size:16px;border:none;border-radius:12px;gap:10px}
 .primary:hover:not(:disabled){background:#cab5ff}
 .primary:disabled{background:#9476e4;color:#191127;opacity:.76}
-.entry .primary{margin-top:7px}
+.entry .primary{margin-top:7px;min-height:50px}
 #seats{margin-top:12px}
 .seat{gap:12px;min-height:58px;padding:9px 0;border-bottom:1px solid #ffffff10}
 .seat:last-child{border:none;padding-bottom:0;min-height:49px}
 .avatar{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-size:14px;font-weight:700}
+.avatar small{font-size:11px}
 .seatname{display:flex;align-items:center;gap:7px;min-width:0;font-size:15px;font-weight:550;flex:1}
 .seatname>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .seatname i{color:var(--gold)}
 .seatname svg{width:16px;height:16px}
-.score{font-size:18px;letter-spacing:-.4px;font-weight:650;margin-right:10px}
-.seat button,.locked{width:88px;min-height:35px;font-size:13px;border-radius:9px;flex-shrink:0}
+.seatname small{font-size:11px;font-weight:600;color:#cdbaff;border-radius:5px;padding:2px 5px;background:#a281ff18}
+.points{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;margin-right:10px}
+.gain{font-size:13px;color:var(--mint);font-weight:550}
+.score{font-size:18px;letter-spacing:-.4px;font-weight:650}
+.seat button,.locked{width:88px;min-height:40px;font-size:13px;border-radius:9px;flex-shrink:0}
 .seat button{background:#b498ff0c;color:#c7afff;border:1px solid #564670}
+.seat button:hover:not(:disabled){color:white}
 .seat:first-child button{background:#b59aff;color:#251836;border:none}
-.seat:first-child button:hover{background:#c7b4ff}
+.seat:first-child button:hover:not(:disabled){background:#c7b4ff;color:#251836}
 .locked{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:600;color:var(--mint)}
 .locked svg{width:15px;height:15px}
 .out{color:#9d9aae}
-#summary{margin:auto 0;padding-top:26px}
+#summary{margin:auto 0;padding-top:26px;outline:none}
 #summary h3{font-size:22px;letter-spacing:-.6px}
 #summary p{margin:12px 0 20px;color:var(--muted)}
 .activity{padding-top:20px;padding-bottom:17px}
@@ -121,74 +140,87 @@ h2 i svg{height:22px;width:22px}
 .event small{width:70px;color:var(--muted);font-size:13px;flex-shrink:0}
 .event>i{color:#a99fcd}
 .event>span{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
-.event .pair{display:flex;gap:4px}
+.pair{display:flex;gap:4px}
 .pair .face{color:#252330;border-radius:4px;background:#e7e4f3;width:22px;height:22px}
 footer{color:#9593aa;font-size:13px;padding:19px 2px 30px}
 #save{gap:7px}#save svg{width:16px;height:16px}
+dialog::backdrop{background:#06040c99;backdrop-filter:blur(4px)}
 dialog{color:inherit;width:min(92vw,490px);max-height:90dvh;overscroll-behavior:contain;padding:0;box-shadow:0 20px 100px #05050999}
-dialog .title{position:sticky;top:0;background:var(--panel);padding:20px 23px 16px;border-bottom:1px solid var(--border);z-index:1}
-#body{padding:20px 23px 24px}
+dialog .title{position:sticky;top:0;background:var(--panel);padding:12px 23px;border-bottom:1px solid var(--border);z-index:1}
+#close{width:40px;margin-right:-10px}
+#close svg{width:20px;height:20px}
+#body{padding:18px 23px 22px;overflow-wrap:anywhere}
+#body:has(.submitBar){padding-bottom:0}
+.submitBar{position:sticky;bottom:0;background:var(--panel);padding:12px 0 16px;border-top:1px solid var(--border);margin-top:14px}
+#body .odds{padding:16px 18px;background:#11111b;border-radius:14px;margin:18px 0}
+.oddsBar{height:8px;border-radius:8px;margin:12px 0;background:linear-gradient(to right,var(--mint) 0 66.3%,transparent 66.3% 67%,var(--accent) 67% 83%,transparent 83% 83.7%,#ff9bae 83.7%)}
+.oddsBar~div{display:grid;align-items:center;grid-template-columns:8px 1fr 1fr auto;gap:9px;font-size:14px;padding:5px 0;color:#dcd8eb}
+.oddsBar~div:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint)}
+.oddsBar+div+div:before{background:var(--accent)}
+.oddsBar~div:last-child:before{background:#ff9bae}
+.odds b{font-weight:550}
+.odds span{color:#bcb7cf}
 #body p{color:#bfbed1;line-height:1.55;margin-bottom:16px;font-size:14px}
 #body p:last-child{margin-bottom:0}
 #body h3{font-size:17px;margin-bottom:6px;line-height:1.45}
-#body .primary{margin-top:15px}
+dialog{scroll-padding:74px 0 100px}
 .fields{display:flex;gap:10px;margin:12px 0}
-.fields>label{flex:1;min-width:0;color:#d2cfe0;font-size:13px}
+.fields>label,.columns>span{flex:1;min-width:0;color:#d2cfe0;font-size:13px}
 .fields input:not([type=checkbox]){display:block;width:100%;background:#101018;border:1px solid #3b394b;border-radius:9px;font-size:16px;color:white;padding:10px;margin-top:5px}
-.fields input[type=checkbox]{accent-color:var(--accent);width:21px;height:21px;display:block;margin:15px auto 0}
+.fields input[type=checkbox]{accent-color:var(--accent);width:21px;height:21px;cursor:pointer}
+.fields.columns,.fields.roster{margin:8px 0;align-items:center}
+.fields.roster .name{display:flex;align-items:center;gap:7px}
+.fields.roster input:not([type=checkbox]){margin:0;min-width:0}
+.fields.roster small{font-size:12px;text-align:center;flex:0 0 26px;color:#c6b0fa;font-weight:600}
+.roster .check{display:grid;place-items:center;min-height:42px;cursor:pointer}
 .fields .check{flex:0 0 54px;text-align:center}
 .fields .name{flex:1.5}
-#err{color:#ffa0b1;margin-top:12px}
+#err:not(:empty){color:#ffa0b1;font-size:14px;margin-bottom:10px}
 table{width:100%;border-collapse:collapse;margin:8px 0 18px}
 th,td{padding:9px 0;font-size:14px;text-align:right;border-bottom:1px solid var(--border)}
-th:first-child,td:first-child{text-align:left}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
 th{font-size:12px;color:var(--muted)}
 td.win{color:var(--mint);font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:950px){
-:root{--pad:19px}.hero{padding:28px;min-height:200px}.art{width:40%}.decision{max-width:35%}.pot{width:23%}.hero p{font-size:14px}
-.grid{gap:14px;margin:14px 0}.diceRow>div{gap:6px}.seat{gap:8px}.score{margin-right:3px}
+:root{--pad:19px}.hero{padding:28px;min-height:200px}.art{width:40%}.decision{max-width:35%}.pot{width:26%}.hero p{font-size:14px}
+.grid{gap:14px;margin:14px 0}.diceRow>div{gap:6px}.seat{gap:8px}.points{margin-right:3px}
 }
 @media(max-width:760px){
 :root{--pad:17px}.wrap{width:min(94%,540px)}.bar{height:62px}.subbrand{display:none}.brand{font-size:24px;gap:6px}.brand svg{width:32px;height:32px}
-.actions{gap:17px}.actions button{font-size:13px;min-height:35px;padding:0 11px;gap:5px}.actions #help{padding:0}#help span{display:none}
-.progress{height:60px;gap:12px}.round{font-size:15px;gap:4px}.rollcount{font-size:14px;gap:4px}.rollcount i{display:none}
+.actions{gap:8px}.actions button{font-size:13px;min-height:40px;padding:0 11px;gap:5px}.actions #help{padding:0;width:40px}#help span{display:none}
+.progress{height:60px;gap:12px}.round{font-size:15px;gap:4px}.rollcount{font-size:14px;gap:4px}#last{margin-left:2px;gap:3px}#last .face{width:17px;height:17px}
 #undo{font-size:13px;padding:0 0 0 10px;gap:4px}#undo svg{height:16px;width:16px}#track{gap:2px}#track b{height:4px}
-.hero{min-height:156px;align-items:flex-start;border-radius:17px;padding:18px 17px 44px}
-.decision{max-width:57%}.caps{font-size:10px;letter-spacing:1px;gap:5px}.caps i svg{width:16px;height:16px}
-#info{width:21px;margin-left:-3px}#info svg{height:14px;width:14px}
-h1,.pot strong{font-size:45px;margin:4px 0 6px}h1.small{font-size:29px;margin:11px 0}
-.pot{padding:0;width:auto;max-width:41%;text-align:right}.pot .caps{justify-content:flex-end}.pot:before{display:none}
-.art{width:44%;height:auto;top:40%;left:53%}
-#reason{position:absolute;bottom:15px;left:17px;right:15px;font-size:13px}
-#risk{display:none}
+.hero{min-height:166px;align-items:flex-start;border-radius:17px;padding:18px 17px 14px;flex-wrap:wrap;align-content:space-between;row-gap:5px}
+.decision,.pot{display:contents}.caps{font-size:10px;letter-spacing:1px;gap:5px}.caps i svg{width:16px;height:16px}
+#info i:last-child svg{height:15px;width:15px}
+h1,.pot strong{font-size:45px;margin:4px 0 6px}h1.small{font-size:clamp(20px,5.7vw,29px);margin:11px 0}
+.pot{text-align:right}.pot .caps{justify-content:flex-end}.pot:before{display:none}
+.art{width:min(37%,175px);height:auto;top:42%}
+#reason{font-size:13px;order:5;flex:1 1 56%;margin:4px 8px 0 0;align-self:center}
+#risk{font-size:12px;white-space:nowrap;text-align:right;order:6;align-self:center;margin-top:4px}
+#risk.risky:before{width:5px;height:5px;margin-right:5px}
+.decision .caps{order:1;flex-basis:55%;justify-content:flex-start}
+.decision h1{order:3;flex-basis:53%;align-self:center}
+.pot .caps{order:2;flex-basis:43%}
+.pot strong{order:4;flex-basis:45%;align-self:center;font-size:min(45px,46cqw / var(--digits))}
+.decision:has(h1.small)~.pot strong{font-size:min(34px,42cqw / var(--digits))}
+.hero:has(#pot.wide) .art{display:none}
+#pot.wide{font-size:min(32px,72cqw / var(--digits))}
+.hero:has(h1.small) .art{width:30%;left:58%;top:43%}
 .grid{display:flex;flex-direction:column;margin:12px 0;gap:12px}.panel{border-radius:16px}
-h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}.title{min-height:24px}
+h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}
 #picker{gap:12px;padding:14px 0 0}.diceRow button{border-radius:9px;max-width:53px}.diceRow>span{font-size:13px;width:13%}.diceRow>div{gap:7px}.primary{min-height:43px;font-size:15px}
-.seat{min-height:49px;padding:6px 0;gap:10px}.seat:last-child{min-height:42px}.avatar{width:30px;height:30px}.score{font-size:16px;margin-right:7px}
-#seats{margin-top:6px}.seat button,.locked{width:79px;min-height:36px}.event{gap:7px;font-size:13px}.event small{width:52px;font-size:12px}.event>span{font-size:12px}.activity{padding:14px 17px}footer{font-size:12px}
+.seat{min-height:49px;padding:4px 0;gap:8px}.seat:last-child{min-height:42px}.avatar{width:30px;height:30px}.score{font-size:16px}.points{margin-right:7px}
+#seats{margin-top:6px}.seat button,.locked{width:78px;min-height:40px}.entry .primary{min-height:45px}.gain{font-size:12px}.title{min-height:36px}.event{gap:7px;font-size:13px}.event small{width:52px;font-size:12px}.event>span{font-size:12px}.activity{padding:14px 17px}footer{font-size:12px}
 }
 @media(max-width:420px){
-.art{width:39%;left:53%;top:46%}.hero{padding-left:14px;padding-right:14px;min-height:161px;padding-bottom:54px}.caps{font-size:9px;letter-spacing:.7px}.hero h1.small{font-size:24px}.hero h1{font-size:40px}.pot strong{font-size:40px}#reason{left:14px;bottom:13px}.diceRow>div{gap:5px}.progress{gap:9px}.phase{font-size:11px}.event>i{display:none}
+.hero{padding-left:14px;padding-right:14px}.caps{font-size:9px;letter-spacing:.7px}.hero h1.small{font-size:24px}.hero h1{font-size:40px}.pot strong{font-size:min(40px,46cqw / var(--digits))}.diceRow>div{gap:5px}.progress{gap:9px}.phase{font-size:11px}.event>i{display:none}
 }
 @media(max-width:355px){
-.art{display:none}#track{visibility:hidden}.rollcount{white-space:nowrap}.seat button,.locked{width:68px}.seatname{font-size:13px}.seat{gap:7px}#undo{padding-left:5px}.diceRow>span{font-size:11px}.hero{min-height:163px}
+.art{display:none}#track{visibility:hidden}.caps{letter-spacing:.15px;gap:3px}.seatname{font-size:13px}.seat{gap:7px}#undo{padding-left:5px}.diceRow>span{font-size:11px}
 }
 #reason,.event,#summary h3{overflow-wrap:anywhere}
-@media(max-width:760px){
- .hero{padding-bottom:16px;flex-wrap:wrap;align-content:space-between;row-gap:8px}
- .hero .decision{display:contents}
- .decision .caps{order:1;flex-basis:55%;height:26px}
- .decision h1{order:3;flex-basis:53%;align-self:center}
- .pot{display:contents}
- .pot .caps{order:2;flex-basis:43%}
- .pot strong{order:4;flex-basis:45%;align-self:center;overflow-wrap:anywhere}
- #reason{order:5;position:static;flex:1 0 100%;margin-top:7px}
- .art{width:min(40%,175px);top:45%}
- h1.small{font-size:clamp(20px,5.7vw,29px)}
- .decision:has(h1.small)~.pot strong{font-size:34px}
- .hero:has(h1.small) .art{width:32%;left:58%;top:46%}
-}
 #people{font-size:13px;font-weight:600;background:#343245;color:#dcd7f5;padding:2px 8px;border-radius:20px}
 .count,.count>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .count{padding:12px 0;border-block:1px solid var(--border);margin-bottom:18px}
@@ -204,6 +236,31 @@ h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}.title{min-height:24px
 .adapt:not([hidden]){display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:12px 0 6px;color:var(--ink);font-size:14px}
 .adapt input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
 .adapt small{display:block;margin-top:4px;color:#c0bfce;line-height:1.45;font-size:13px;font-weight:400}
+
+@media(max-width:480px){
+ #body{padding:15px 16px 18px}
+ dialog .title{padding:9px 16px}
+ .fields{gap:7px}
+ .fields input:not([type=checkbox]){padding:10px 7px}
+ .fields .check{flex-basis:48px}
+ .fields.roster .name{gap:4px}
+ .columns>span,.count{font-size:13px}
+ #body .odds{padding:13px 12px}
+ .oddsBar~div{font-size:13px;gap:6px}
+ .points{margin-right:2px}
+}
+@media(max-width:360px){
+ .progress{gap:6px}
+ #log{font-size:14px;gap:6px;padding:0 5px}
+ .event small{width:54px}
+ .event>span{white-space:normal;text-align:right;max-width:35%}
+ .entry h2{font-size:16px}
+ .seat{gap:6px}
+ .seatname{gap:4px}
+ .seat button,.locked{width:68px}
+ .phase{padding:4px 7px}
+ .oddsBar~div{font-size:12px;gap:5px}
+}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -215,8 +272,8 @@ h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}.title{min-height:24px
 <section aria-label="Game progress" class="progress">
 <div class="round">Round <strong id="round"></strong><span>/ 15</span></div>
 <div id="track" aria-hidden="true"></div>
-<div class="rollcount"><i data-i="die"></i>Roll <strong id="rolls"></strong></div>
-<button id="undo" class="quiet"><i data-i="undo"></i>Undo</button>
+<div class="rollcount">Roll <strong id="rolls"></strong><span class="pair" id="last" role="img" hidden></span></div>
+<button id="undo" class="quiet" aria-keyshortcuts="Z"><i data-i="undo"></i>Undo</button>
 </section>
 <section class="hero" aria-label="Live recommendation" aria-live="polite">
 <svg viewBox="0 0 400 220" class="art" aria-hidden="true">
@@ -230,14 +287,15 @@ h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}.title{min-height:24px
     </defs>
     <ellipse cx="199" cy="113" rx="200" ry="145" fill="url(#glow)"/><ellipse cx="200" cy="116" rx="156" ry="50" stroke="#b799ff" fill="none" stroke-opacity="0.33" transform="rotate(-19 200 116)" stroke-width=".85"/><ellipse cx="200" cy="116" rx="180" ry="60" stroke="#b799ff" fill="none" stroke-opacity="0.24000000000000002" transform="rotate(-19 200 116)" stroke-width=".85"/><ellipse cx="200" cy="116" rx="204" ry="70" stroke="#b799ff" fill="none" stroke-opacity="0.15000000000000002" transform="rotate(-19 200 116)" stroke-width=".85"/><circle cx="352" cy="38" r="0.5250107552226669" fill="#d8c7ff" opacity=".43"/><circle cx="165" cy="72" r="0.7232107381488228" fill="#d8c7ff" opacity=".43"/><circle cx="77" cy="183" r="1.2406677446676757" fill="#d8c7ff" opacity=".43"/><circle cx="304" cy="32" r="1.0904925124490397" fill="#d8c7ff" opacity=".43"/><circle cx="41" cy="17" r="0.5936952398615924" fill="#d8c7ff" opacity=".43"/><circle cx="144" cy="139" r="1.1020187290499803" fill="#d8c7ff" opacity=".43"/><circle cx="312" cy="60" r="1.2160196129224035" fill="#d8c7ff" opacity=".43"/><circle cx="304" cy="117" r="0.7204406220406967" fill="#d8c7ff" opacity=".43"/><circle cx="326" cy="81" r="1.3094304566778265" fill="#d8c7ff" opacity=".43"/><circle cx="28" cy="204" r="1.305819251832808" fill="#d8c7ff" opacity=".43"/><circle cx="241" cy="97" r="0.7778713416716418" fill="#d8c7ff" opacity=".43"/><circle cx="135" cy="205" r="0.8365945451126268" fill="#d8c7ff" opacity=".43"/><circle cx="72" cy="107" r="0.596716376833464" fill="#d8c7ff" opacity=".43"/><circle cx="201" cy="164" r="0.7645208672220131" fill="#d8c7ff" opacity=".43"/><circle cx="47" cy="196" r="0.9594248796718425" fill="#d8c7ff" opacity=".43"/><circle cx="88" cy="106" r="0.5788001980784582" fill="#d8c7ff" opacity=".43"/><circle cx="175" cy="170" r="1.118519752364246" fill="#d8c7ff" opacity=".43"/><circle cx="210" cy="157" r="0.6922885902566599" fill="#d8c7ff" opacity=".43"/><circle cx="60" cy="21" r="1.1612633185677101" fill="#d8c7ff" opacity=".43"/><circle cx="173" cy="30" r="1.355317721015147" fill="#d8c7ff" opacity=".43"/><circle cx="76" cy="107" r="0.7779736031100921" fill="#d8c7ff" opacity=".43"/><circle cx="350" cy="103" r="0.6626540971560848" fill="#d8c7ff" opacity=".43"/><circle cx="206" cy="63" r="1.1701751743776934" fill="#d8c7ff" opacity=".43"/><circle cx="356" cy="28" r="1.1091310056669883" fill="#d8c7ff" opacity=".43"/><circle cx="112" cy="146" r="1.2291267979503493" fill="#d8c7ff" opacity=".43"/><circle cx="108" cy="128" r="0.8794554417576478" fill="#d8c7ff" opacity=".43"/><circle cx="352" cy="186" r="1.0569497437746462" fill="#d8c7ff" opacity=".43"/><circle cx="191" cy="206" r="1.2759999115462448" fill="#d8c7ff" opacity=".43"/><circle cx="142" cy="18" r="1.3050458007712145" fill="#d8c7ff" opacity=".43"/><circle cx="230" cy="78" r="0.5661886052115472" fill="#d8c7ff" opacity=".43"/><circle cx="315" cy="193" r="0.8146778807984779" fill="#d8c7ff" opacity=".43"/><circle cx="360" cy="137" r="0.8956319010606643" fill="#d8c7ff" opacity=".43"/><circle cx="354" cy="127" r="0.6428715904420627" fill="#d8c7ff" opacity=".43"/><circle cx="96" cy="73" r="1.2449889820916065" fill="#d8c7ff" opacity=".43"/><circle cx="300" cy="77" r="1.2470138116522578" fill="#d8c7ff" opacity=".43"/><circle cx="244" cy="159" r="0.8994005051403973" fill="#d8c7ff" opacity=".43"/><circle cx="137" cy="45" r="1.0095262936764646" fill="#d8c7ff" opacity=".43"/><circle cx="71" cy="203" r="0.5471163754247346" fill="#d8c7ff" opacity=".43"/><circle cx="81" cy="49" r="1.12744604170309" fill="#d8c7ff" opacity=".43"/><circle cx="241" cy="162" r="0.5635277061519571" fill="#d8c7ff" opacity=".43"/><circle cx="220" cy="162" r="1.4961213802400968" fill="#d8c7ff" opacity=".43"/><circle cx="295" cy="74" r="1.471078377613618" fill="#d8c7ff" opacity=".43"/><circle cx="30" cy="184" r="1.2207218193601945" fill="#d8c7ff" opacity=".43"/><circle cx="299" cy="202" r="0.7668251899525428" fill="#d8c7ff" opacity=".43"/><circle cx="353" cy="97" r="0.6115521735958764" fill="#d8c7ff" opacity=".43"/><circle cx="247" cy="50" r="0.9537237063292064" fill="#d8c7ff" opacity=".43"/><circle cx="159" cy="138" r="1.2619621990520646" fill="#d8c7ff" opacity=".43"/><circle cx="284" cy="37" r="1.3705185698367668" fill="#d8c7ff" opacity=".43"/><circle cx="177" cy="173" r="1.0076628819776343" fill="#d8c7ff" opacity=".43"/><circle cx="126" cy="49" r="0.873913852591148" fill="#d8c7ff" opacity=".43"/><circle cx="107" cy="148" r="1.4534997476535028" fill="#d8c7ff" opacity=".43"/><circle cx="296" cy="10" r="1.098944584460229" fill="#d8c7ff" opacity=".43"/><path transform="translate(67 116) scale(0.6)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(101 51) scale(0.4)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(194 26) scale(0.7)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(304 156) scale(0.8)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(221 178) scale(0.4)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(342 74) scale(0.4)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><path transform="translate(99 178) scale(0.3)" d="M0 -11 Q1 -1 10 0 Q1 1 0 11 Q-1 1 -10 0 Q-1 -1 0 -11" fill="#ece3ff"/><g transform="translate(252 77) rotate(21) translate(-6.495076067543071 -52.84654963280198)"><defs><clipPath id="far"><path d="M-6.16 4.45Q0.00 0.00 8.17 3.35L44.54 18.28Q52.71 21.63 52.71 30.21L52.71 68.41Q52.71 76.99 46.55 81.43L19.15 101.24Q12.99 105.69 4.82 102.34L-31.55 87.41Q-39.72 84.06 -39.72 75.48L-39.72 37.29Q-39.72 28.71 -33.56 24.26Z"/></clipPath></defs><path d="M-6.16 4.45Q0.00 0.00 8.17 3.35L44.54 18.28Q52.71 21.63 52.71 30.21L52.71 68.41Q52.71 76.99 46.55 81.43L19.15 101.24Q12.99 105.69 4.82 102.34L-31.55 87.41Q-39.72 84.06 -39.72 75.48L-39.72 37.29Q-39.72 28.71 -33.56 24.26Z" fill="#251063" stroke="#1e114e" stroke-width="1.6"/><g clip-path="url(#far)"><g transform="matrix(52.70994366312133 21.632948928827133 0 55.35225748439799 -39.71979152803519 28.70789285237884)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#front)"/><g transform="translate(0.245 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.5 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><g transform="matrix(-39.71979152803519 28.70789285237884 0 55.35225748439799 52.70994366312133 21.632948928827133)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#side)"/><g transform="translate(0.245 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.245 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.245 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><g transform="matrix(52.70994366312133 21.632948928827133 -39.71979152803519 28.70789285237884 0 0)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#top)"/><g transform="translate(0.245 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><path d="M52.70994366312133 21.632948928827133L12.990152135086142 50.340841781205974" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M-39.71979152803519 28.70789285237884L12.990152135086142 50.340841781205974" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M12.990152135086142 105.69309926560396L12.990152135086142 50.340841781205974" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M-6.16 4.45Q0.00 0.00 8.17 3.35L44.54 18.28Q52.71 21.63 52.71 30.21L52.71 68.41Q52.71 76.99 46.55 81.43L19.15 101.24Q12.99 105.69 4.82 102.34L-31.55 87.41Q-39.72 84.06 -39.72 75.48L-39.72 37.29Q-39.72 28.71 -33.56 24.26Z" fill="none" stroke="url(#edge)" stroke-width="6" opacity=".6"/></g><path d="M-6.16 4.45Q0.00 0.00 8.17 3.35L44.54 18.28Q52.71 21.63 52.71 30.21L52.71 68.41Q52.71 76.99 46.55 81.43L19.15 101.24Q12.99 105.69 4.82 102.34L-31.55 87.41Q-39.72 84.06 -39.72 75.48L-39.72 37.29Q-39.72 28.71 -33.56 24.26Z" fill="none" stroke="url(#edge)" stroke-width="1.5"/></g><g transform="translate(150 128) rotate(-19) translate(-14.156733020583339 -67.4882823566616)"><defs><clipPath id="near"><path d="M-7.31 5.31Q0.00 0.00 11.70 3.32L63.78 18.09Q75.48 21.41 75.48 33.70L75.48 88.42Q75.48 100.71 68.17 106.02L35.62 129.67Q28.31 134.98 16.61 131.66L-35.46 116.88Q-47.16 113.57 -47.16 101.27L-47.16 46.56Q-47.16 34.27 -39.85 28.95Z"/></clipPath></defs><path d="M-7.31 5.31Q0.00 0.00 11.70 3.32L63.78 18.09Q75.48 21.41 75.48 33.70L75.48 88.42Q75.48 100.71 68.17 106.02L35.62 129.67Q28.31 134.98 16.61 131.66L-35.46 116.88Q-47.16 113.57 -47.16 101.27L-47.16 46.56Q-47.16 34.27 -39.85 28.95Z" fill="#251063" stroke="#1e114e" stroke-width="1.6"/><g clip-path="url(#near)"><g transform="matrix(75.47628055792191 21.41146973158526 0 79.29958065276475 -47.16281451675523 34.265514328973204)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#front)"/><g transform="translate(0.245 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.245 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.5 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><g transform="matrix(-47.16281451675523 34.265514328973204 0 79.29958065276475 75.47628055792191 21.41146973158526)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#side)"/><g transform="translate(0.245 0.245)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.5 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g><g transform="translate(0.755 0.755)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><g transform="matrix(75.47628055792191 21.41146973158526 -47.16281451675523 34.265514328973204 0 0)"><rect x="-.004" y="-.004" width="1.008" height="1.008" fill="url(#top)"/><g transform="translate(0.5 0.5)"><circle r=".101" cy=".009" fill="#e5d9ff" opacity=".36"/><circle r=".1" fill="#39208a" opacity=".84"/><circle r=".087" cy=".013" fill="url(#pip)"/></g></g><path d="M75.47628055792191 21.41146973158526L28.313466041166677 55.67698406055847" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M-47.16281451675523 34.265514328973204L28.313466041166677 55.67698406055847" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M28.313466041166677 134.9765647133232L28.313466041166677 55.67698406055847" stroke="#e7dcff" stroke-opacity=".64" stroke-width="1.35"/><path d="M-7.31 5.31Q0.00 0.00 11.70 3.32L63.78 18.09Q75.48 21.41 75.48 33.70L75.48 88.42Q75.48 100.71 68.17 106.02L35.62 129.67Q28.31 134.98 16.61 131.66L-35.46 116.88Q-47.16 113.57 -47.16 101.27L-47.16 46.56Q-47.16 34.27 -39.85 28.95Z" fill="none" stroke="url(#edge)" stroke-width="6" opacity=".6"/></g><path d="M-7.31 5.31Q0.00 0.00 11.70 3.32L63.78 18.09Q75.48 21.41 75.48 33.70L75.48 88.42Q75.48 100.71 68.17 106.02L35.62 129.67Q28.31 134.98 16.61 131.66L-35.46 116.88Q-47.16 113.57 -47.16 101.27L-47.16 46.56Q-47.16 34.27 -39.85 28.95Z" fill="none" stroke="url(#edge)" stroke-width="1.5"/></g></svg>
 <div class="decision">
-<div class="caps"><i data-i="stars"></i><span id="label"></span><button id="info" aria-label="Recommendation details"><i data-i="info"></i></button></div>
+<button type="button" class="caps" id="info" aria-label="Recommendation details" aria-haspopup="dialog"><i data-i="stars"></i><span id="label"></span><i data-i="info"></i></button>
 <h1 id="advice"></h1><p id="reason"></p>
 </div>
 <div class="pot"><div class="caps"><i data-i="coin"></i>Current pot</div><strong id="pot"></strong><p id="risk"></p></div>
 </section>
 <div class="grid">
 <section class="panel entry">
-<div class="title"><h2><i data-i="dice"></i><span id="enter">Enter roll</span></h2><span class="phase" id="phase"></span></div>
+<div class="title"><h2><i data-i="dice"></i><span id="enter">Enter roll</span></h2>
+<span class="phase" id="phase"></span></div>
 <div id="picker">
 <div class="diceRow" role="group" aria-label="First die"><span>Die 1</span><div id="die1"></div></div>
 <div class="diceRow" role="group" aria-label="Second die"><span>Die 2</span><div id="die2"></div></div>
@@ -246,7 +304,7 @@ h2{font-size:18px;gap:8px}h2 i svg{width:20px;height:20px}.title{min-height:24px
 <div id="summary" hidden><h3></h3><p></p><button id="advance" class="primary"></button></div>
 </section>
 <section class="panel players">
-<div class="title"><h2><i data-i="users"></i>Players <span id="people"></span></h2><button id="edit" class="quiet"><i data-i="edit"></i>Edit game</button></div>
+<div class="title"><h2><i data-i="users"></i><span id="rosterTitle">Players</span> <span id="people"></span></h2><button id="edit" class="quiet"><i data-i="edit"></i>Edit game</button></div>
 <div id="seats"></div>
 </section>
 </div>
@@ -462,22 +520,29 @@ function commit(s,event){
 function undo(){
  if(timeline.length>1){timeline.pop();save();choice=[0,0];render();$('status').textContent='Last action undone'}
 }
+// Use the same rules for the proposed pot and the recorded result.
+function rollResult(s,a,b){
+ const sum=a+b;
+ if(s.rolls<3){
+  const points=sum===7?70:sum;
+  return {pot:s.pot+points,text:sum===7?'Opening seven · +70':'Safe roll · +'+points};
+ }
+ if(sum===7)return {pot:0,text:'Seven · Bust',bust:true};
+ if(a===b)return {pot:s.pot*2,text:'Doubles · ×2',double:true};
+ return {pot:s.pot+sum,text:'Roll · +'+sum};
+}
 function record(){
  const s=structuredClone(current());
  if(!choice[0]||!choice[1]||s.ended)return;
- const [a,b]=choice,sum=a+b;
+ const roll=rollResult(s,...choice);
  if(s.rolls>=3){
    s.passed??=s.names.map(()=>0);
    s.out.forEach((o,i)=>{if(!o)s.passed[i]=s.pot});
  }
  s.rolls++;
- let text;
- if(s.rolls<=3){
-   const pts=sum===7?70:sum;s.pot+=pts;text=sum===7?'Opening seven · +70':'Safe roll · +'+pts;
- }else if(sum===7){s.ended='bust';s.pot=0;text='Seven · Bust'}
- else if(a===b){s.pot*=2;text='Doubles · ×2'}
- else{s.pot+=sum;text='Roll · +'+sum}
- commit(s,{text,dice:[a,b],side:'Pot '+fmt(s.pot)});
+ s.pot=roll.pot;
+ if(roll.bust)s.ended='bust';
+ commit(s,{text:roll.text,dice:choice,side:'Pot '+fmt(s.pot)});
 }
 function bank(i){
  const s=structuredClone(current());
@@ -501,38 +566,55 @@ function advance(){
 }
 function result(s){
  const best=Math.max(...s.scores);
- let leaders=s.names.filter((n,i)=>s.scores[i]===best);
- return leaders.length>1?leaders.join(' & ')+' tie at '+fmt(best):leaders[0]+(s.scores[0]===best?' win':' wins')+' with '+fmt(best)+' points';
+ const leaders=s.names.filter((n,i)=>s.scores[i]===best);
+ if(leaders.length>3)return leaders.length+' players tie at '+fmt(best)+' points';
+ if(leaders.length>1)return leaders.join(' & ')+' tie at '+fmt(best);
+ return leaders[0]+(leaders[0].toLowerCase()==='you'?' win':' wins')+' with '+fmt(best)+' points';
 }
 function advice(s){
  if(s.ended){
   if(s.rd===15)return ['Final result','Game over',result(s), 'gold'];
   return ['Round '+s.rd+' complete',s.ended==='all'?'All banked':'Bust',s.ended==='all'?'Everyone secured their points.':'Only banked points carry over.',s.ended==='all'?'mint':'#ff9bae'];
  }
- if(s.out[0])return ['Your status','Banked','Your score is locked at '+fmt(s.scores[0])+'. Keep logging the other players.', 'gold'];
- if(s.rolls<3)return ['Opening phase','Roll',(3-s.rolls)+' safe roll'+(s.rolls===2?'':'s')+' left. A seven adds 70 points.','mint'];
+ if(s.out[0])return ['Your status','Banked','Your total is '+fmt(s.scores[0])+'. Keep logging rolls.', 'gold'];
+ if(s.rolls<3)return ['Safe roll '+(s.rolls+1)+' of 3','Roll','Banking opens after roll 3.','mint'];
  const q=predict(s.rd,s.pot,s.scores,s.out,s.rolls,s.history,s.traces,s.won,s.adapt);
  const total=s.scores[0]+s.pot, best=Math.max(...s.scores.slice(1)),gap=total-best;
  const leader=s.names[s.scores.indexOf(best,1)];
  let action=q>=0?'Bank':'Roll';
- let why='Banking puts you at '+fmt(total)+'.';
- if(gap<0)why='Banking leaves you '+fmt(-gap)+' behind '+leader+'.';
- if(gap===0)why='Banking ties '+leader+' at '+fmt(total)+'.';
- if(gap>0)why='Banking puts you '+fmt(gap)+' ahead of '+leader+'.';
+ const margin=gap===0?'tied with ':fmt(Math.abs(gap))+(gap>0?' ahead of ':' behind ');
+ let why='Banking gives you '+fmt(total)+', '+margin+leader+'.';
  const certain=s.rd===15&&(s.out.slice(1).every(Boolean)||s.out.some((v,i)=>v&&s.scores[i]>total));
  if(certain){
    action=gap>0?'Bank':'Roll';
-   why=gap===0?'Banking ties. Five out of six rolls give you the win.':gap>0?'Bank now to win with '+fmt(total)+' points.':'A banked player has more than '+fmt(total)+'. Rolling keeps you in the game.';
+   why=gap===0?'Banking ties. Five out of six rolls put you ahead.':gap>0?'Bank now to win with '+fmt(total)+' points.':'A banked player has more than '+fmt(total)+'. Rolling keeps you in the game.';
  }
  return [certain?'Final round':'AI recommendation',action,why,action==='Bank'?'gold':'mint',q];
 }
 function selectDie(i,n){choice[i]=choice[i]===n?0:n;updateDice()}
+function lastRoll(s){
+ if(!s.rolls)return;
+ for(let i=timeline.length-1;i>=0;i--){
+  const row=timeline[i];
+  if(row.s.rd!==s.rd||row.s.rolls!==s.rolls||row.s.pot!==s.pot)break;
+  if(row.event.dice)return row.event.dice;
+ }
+}
 function updateDice(){
- for(let i=0;i<2;i++)Array.from($('die'+(i+1)).children).forEach((btn,j)=>btn.setAttribute('aria-pressed',choice[i]===j+1));
+ for(let i=0;i<2;i++){
+  const group=$('die'+(i+1));
+  group.parentElement.classList.toggle('next',!choice[i]&&!!choice[1-i]);
+  Array.from(group.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',choice[i]===j+1));
+ }
  const [x,y]=choice,s=current();
- $('log').disabled=!(x&&y)||!!s.ended;
- const effect=s.rolls<3?(x+y===7?'+70':'+'+(x+y)):x+y===7?'Bust':x===y?'Double pot':'+'+(x+y);
- $('log').innerHTML='Log roll'+(x&&y?' &nbsp;·&nbsp; '+effect:'')+icon('arrow');
+ const button=$('log'),ready=x&&y&&!s.ended;
+ button.disabled=!ready;
+ button.classList.remove('bust');
+ if(ready){
+  const roll=rollResult(s,x,y);
+  button.classList.toggle('bust',!!roll.bust);
+  button.innerHTML=roll.bust?'Log seven · Bust':(roll.double?'Log doubles':'Log +'+fmt(roll.pot-s.pot))+icon('arrow')+'Pot '+fmt(roll.pot);
+ }else button.textContent=x||y?'Choose die '+(x?2:1):'Log roll';
 }
 function entry(row){
  const {event:e,s}=row;
@@ -542,20 +624,31 @@ function entry(row){
 function render(){
  const s=current(),fin=s.ended&&s.rd===15;
  $('round').textContent=s.rd;$('rolls').textContent=s.rolls;
+ const dice=lastRoll(s);
+ $('last').hidden=!dice;
+ if(dice){
+  $('last').innerHTML=dice.map(face).join('');
+  $('last').setAttribute('aria-label','Last roll: '+dice.join(' and '));
+ }
  $('track').innerHTML=Array.from({length:15},(_,i)=>'<b class="'+(i+1<s.rd?'done':i+1===s.rd?'current':'')+'"></b>').join('');
  $('undo').disabled=timeline.length===1;
  const [label,rec,why,tone]=advice(s);
  $('label').textContent=label;$('advice').textContent=rec;$('advice').classList.toggle('small',rec.length>5);
  document.querySelector('.decision').style.setProperty('--tone',tone[0]==='#'?tone:'var(--'+tone+')');
  $('reason').textContent=why;$('pot').textContent=fmt(s.pot);
- $('pot').style.fontSize=s.pot>9999?'clamp(22px,3vw,39px)':s.pot>999?'clamp(30px,4vw,53px)':'';
+ $('pot').style.setProperty('--digits',String(s.pot).length);
+ $('pot').classList.toggle('wide',s.pot>=1000000);
  $('risk').textContent=s.ended?'Round over':s.rolls<3?'No bust risk':'1 in 6 bust risk';
- $('phase').textContent=s.ended?'Complete':s.rolls<3?'Safe roll '+(s.rolls+1)+' of 3':'Risk phase';
- $('enter').textContent=s.ended?(fin?'Final standings':'Round complete'):'Enter roll';
+ $('risk').classList.toggle('risky',s.rolls>=3&&!s.ended);
+ $('phase').textContent=s.rolls<3?'7 adds 70':'Doubles ×2';
+ $('enter').textContent=s.ended?(fin?'Game recap':'Round recap'):'Enter roll';
  $('summary').hidden=!s.ended;$('picker').hidden=!!s.ended;
  if(s.ended){
-  document.querySelector('#summary h3').textContent=fin?result(s):s.ended==='bust'?'A seven ended the round.':'Everyone banked.';
-  document.querySelector('#summary p').textContent=fin?'All 15 rounds are complete.':s.out[0]?'Your total is '+fmt(s.scores[0])+' points.':'You scored zero this round. Your total stays at '+fmt(s.scores[0])+'.';
+  const delta=s.won[0],gap=s.scores[0]-Math.max(...s.scores.slice(1));
+  const standing=gap===0?'Tied for first':fmt(Math.abs(gap))+(gap>0?' ahead':' behind');
+  $('phase').textContent=fin?'15 rounds':s.out.filter(Boolean).length+' of '+s.names.length+' banked';
+  document.querySelector('#summary h3').textContent=fin||delta==null?'Your score: '+fmt(s.scores[0]):delta?'You banked '+fmt(delta)+' points':'You scored 0 this round';
+  document.querySelector('#summary p').textContent=(fin||delta==null?'':'Your total is '+fmt(s.scores[0])+' · ')+standing;
   $('advance').innerHTML=(fin?'New game':'Start round '+(s.rd+1))+icon('arrow');
  }
  updateDice();
@@ -563,23 +656,32 @@ function render(){
  const seats=$('seats');seats.replaceChildren();
  const order=s.names.map((_,i)=>i);
  $('people').textContent=order.length;
+ $('rosterTitle').textContent=fin?'Standings':'Players';
  $('format').textContent=order.length+' players · 15 rounds';
  document.querySelector('main').classList.toggle('large',order.length>4);
  if(fin)order.sort((a,b)=>s.scores[b]-s.scores[a]);
  for(let i of order){
   const row=document.createElement('div');row.className='seat';
   const leader=s.scores[i]===Math.max(...s.scores)&&!s.scores.every(p=>p===s.scores[0]);
-  row.innerHTML='<div class="avatar" style="color:'+colors[i%colors.length]+'">'+esc(Array.from(s.names[i])[0].toUpperCase())+'</div><div class="seatname"><span>'+esc(s.names[i])+'</span>'+(leader?icon('crown'):'')+'</div><span class="score">'+fmt(s.scores[i])+'</span>';
-  if(s.out[i]||s.ended){
+  const rank=1+s.scores.filter(p=>p>s.scores[i]).length;
+  const initial=s.names[i]==='Player '+(i+1)?String(i+1):Array.from(s.names[i])[0].toUpperCase();
+  const you=i===0&&s.names[0].toLowerCase()!=='you'?'<small>You</small>':'';
+  const badge=fin?'#'+rank:you||esc(initial);
+  const gain=!fin&&s.out[i]&&s.won[i]>0?'<small class="gain">+'+fmt(s.won[i])+'</small>':'';
+  row.innerHTML='<div class="avatar" style="color:'+colors[i%colors.length]+'">'+badge+'</div><div class="seatname"><span>'+esc(s.names[i])+'</span>'+(fin?you:'')+(leader?icon('crown'):'')+'</div><div class="points"><span class="score">'+fmt(s.scores[i])+'</span>'+gain+'</div>';
+  row.title=s.names[i]+' · '+fmt(s.scores[i])+' points';
+  if(!fin&&(s.out[i]||s.ended)){
     row.innerHTML+=s.out[i]?'<span class="locked">'+icon('check')+'Banked</span>':'<span class="locked out">Busted</span>';
-  }else{
-    const b=document.createElement('button');b.type='button';b.textContent='Bank';b.disabled=s.rolls<3;
-    b.setAttribute('aria-label','Bank for '+s.names[i]);b.title=b.disabled?'Bank after three safe rolls':'Add '+fmt(s.pot)+' points for '+s.names[i];
+  }else if(!fin&&s.rolls>=3){
+    const b=document.createElement('button');b.type='button';b.textContent='Bank';
+    b.setAttribute('aria-label','Bank for '+s.names[i]);b.title='Add '+fmt(s.pot)+' points for '+s.names[i];
     b.onclick=()=>bank(i);row.appendChild(b);
   }
   seats.appendChild(row);
  }
  $('latest').innerHTML=timeline.slice(-3).reverse().map(entry).join('');
+ $('full').hidden=timeline.length<=3;
+ document.querySelector('.activity').hidden=timeline.length===1;
  $('save').innerHTML=storage?icon('save')+'Saved on this device':'Storage unavailable · session only';
 }
 function dialog(title,body,submit){
@@ -591,38 +693,42 @@ function explain(){
  const s=current(),[label,rec,why,tone,q]=advice(s);
  let content='<h3>'+rec+'</h3><p>'+esc(why)+'</p>';
  if(q!=null){
-  content+='<p>Banking locks in '+fmt(s.scores[0]+s.pot)+' points total. A seven would end the round. Doubles would raise the pot to '+fmt(s.pot*2)+'.</p>';
-  if(label!=='Final round')content+='<p>The model compares your position with the active players and those who have banked. It also considers how many risky rolls you’ve taken and how opponents played in earlier rounds.</p>';
+  content+='<div class="odds"><h3>If you roll again</h3><div class="oddsBar" aria-hidden="true"></div>'+
+   '<div>Regular roll <b>Add 3–11</b><span>4 in 6</span></div>'+
+   '<div>Doubles <b>Pot '+fmt(s.pot*2)+'</b><span>1 in 6</span></div>'+
+   '<div>Seven <b>Round ends</b><span>1 in 6</span></div></div>';
+  if(label!=='Final round')content+='<p>The model aims for first place. It weighs the pot, the standings, who is still in and how many rounds remain.</p>';
   if(s.names.length===4&&s.adapt&&label!=='Final round'){
    const adjusted=earlyFactor(s.scores,s.out,s.history||[],s.traces||[],s.won);
    content+='<p>'+(adjusted?'Early banking detected. The advisor has adjusted this decision using the banks you’ve logged.':'Using the standard model for this decision.')+'</p>';
   }
-  content+='<h3>Opponent history</h3>';
   if(s.history?.slice(1).some(h=>h.some(v=>v!=null))){
-   content+='<table><thead><tr><th>Player</th><th>Banked</th><th>Avg. pot</th></tr></thead><tbody>';
+   content+='<h3>Opponent history</h3><table><thead><tr><th>Player</th><th>Banked</th><th>Avg. pot</th></tr></thead><tbody>';
    s.names.slice(1).forEach((name,i)=>{
     const h=(s.history[i+1]||[]).filter(x=>x!=null),banks=h.filter(v=>v>0);
     content+='<tr><td>'+esc(name)+'</td><td>'+(h.length?banks.length+' of '+h.length:'—')+'</td><td>'+(banks.length?fmt(Math.round(banks.reduce((a,b)=>a+b,0)/banks.length)):'—')+'</td></tr>';
    });
    content+='</tbody></table><p>Only completed rounds with known outcomes count. The advisor compares the largest pot each opponent passed up with the smallest pot they banked. It also checks whether they tend to wait a fixed number of rolls.</p>';
-  }else content+='<p>No completed rounds logged yet. The advisor starts tracking each player as you play.</p>';
+  }
  }else if(s.out[0]&&!s.ended)content+='<p>Log remaining rolls and banks until the round ends. Advice resumes when you can decide again.</p>';
  else if(!s.ended)content+='<p>Banking becomes available after three safe rolls. You’ll see the model’s recommendation then.</p>';
  dialog('Decision details',content);
 }
 function setup(fresh){
  const s=current();
- let body='<p>'+(fresh?'Choose 2–12 players for 15 rounds. You play first in the list. Starting over replaces the saved game.':'Use total scores including points already banked this round. The first seat is yours.')+'</p>';
+ let body='<p>'+(fresh?'Set up 2–12 players for 15 rounds. Starting over replaces the saved game.':'Include points already banked in each score.')+'</p>';
  const num=(label,key,val,min,max)=>'<label>'+label+'<input id="'+key+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" required value="'+val+'"></label>';
  if(!fresh)body+='<div class="fields">'+num('Round','er',s.rd,1,15)+num('Rolls so far','en',s.rolls,0,10000)+num('Pot','ep',s.pot,0,999999999)+'</div>';
  body+='<div class="count"><label for="count">Players at the table</label><div><button type="button" id="less" aria-label="Remove last player">−</button><select id="count" aria-label="Number of players">'+Array.from({length:11},(_,i)=>'<option'+(i+2===s.names.length?' selected':'')+'>'+(i+2)+'</option>').join('')+'</select><button type="button" id="more" aria-label="Add player">+</button></div></div>';
+ body+='<div class="fields columns" aria-hidden="true"><span class="name">Name</span>'+(!fresh?'<span>Score</span><span class="check">Banked</span>':'')+'</div>';
  Array.from({length:12},(_,i)=>s.names[i]||('Player '+(i+1))).forEach((name,i)=>{
-  body+='<div class="fields roster"><label class="name">'+(i?'Player '+(i+1):'Your name')+'<input required maxlength="18" id="name'+i+'" value="'+esc(name)+'"></label>';
-  if(!fresh)body+=num('Score','score'+i,s.scores[i]??0,0,999999999)+'<label class="check">Banked<input id="out'+i+'" type="checkbox" '+(s.out[i]?'checked':'')+'></label>';
+  const seat=i?'Player '+(i+1):'Your';
+  body+='<div class="fields roster"><label class="name"><small>'+(i?i+1:'You')+'</small><input aria-label="'+seat+' name" required maxlength="18" id="name'+i+'" value="'+esc(name)+'"></label>';
+  if(!fresh)body+=num('<span class="sr">'+seat+' score</span>','score'+i,s.scores[i]??0,0,999999999)+'<label class="check"><input aria-label="'+seat+' banked" id="out'+i+'" type="checkbox" '+(s.out[i]?'checked':'')+'></label>';
   body+='</div>';
  });
- body+='<label class="adapt" id="adaptive"><input type="checkbox" id="adapt" '+(s.adapt?'checked':'')+'><span>Adapt to early banking<small>Use banking patterns at four-player tables. Turn off if opponents usually adjust to the standings.</small></span></label>';
- body+='<div id="err" role="alert"></div><button class="primary">'+(fresh?'Start new game':'Save changes')+'</button>';
+ body+='<label class="adapt" id="adaptive"><input type="checkbox" id="adapt" '+(s.adapt?'checked':'')+'><span>Adapt to early banking<small>Use opponents’ past banks to adjust advice.</small></span></label>';
+ body+='<div class="submitBar"><div id="err" role="alert"></div><button class="primary">'+(fresh?'Start new game':'Save changes')+'</button></div>';
  dialog(fresh?'New game':'Edit game',body,()=>{
    const ids=Array.from({length:+$('count').value},(_,i)=>i),names=ids.map(i=>$('name'+i).value.trim());
    const error=t=>$('err').textContent=t;
@@ -656,6 +762,9 @@ function setup(fresh){
   $('less').disabled=count<=2;$('more').disabled=count>=12;
  }
  $('count').onchange=resize;
+ $('body').querySelectorAll('input:not([type=checkbox])').forEach(input=>{
+  input.addEventListener('focus',()=>input.select());
+ });
  $('less').onclick=()=>{$('count').value=+$('count').value-1;resize()};
  $('more').onclick=()=>{$('count').value=+$('count').value+1;resize()};
  resize();
@@ -668,7 +777,7 @@ $('close').onclick=()=>$('dialog').close();
 $('undo').onclick=undo;$('log').onclick=record;$('info').onclick=explain;
 $('advance').onclick=()=>current().rd===15?setup(true):advance();
 $('full').onclick=()=>dialog('Game log',timeline.slice().reverse().map(entry).join(''));
-$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Select one face in each row and tap Log roll. On a keyboard, type both numbers and press Enter. Use Undo to reverse the last action or Edit game to enter your current position.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Names, scores and rolls stay in this browser. Tap the info icon beside a recommendation to review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>'+(analyticsEnabled?'<h3>Privacy</h3><p>Vercel counts visits and game milestones on this site. Each milestone includes only the player count. Enable Global Privacy Control or Do Not Track in your browser to opt out.</p>':''));
+$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Choose one face in each row. Check the preview, then tap the log button. The last pair appears beside the roll count. On a keyboard, type both numbers and press Enter. Use Undo or press Z to reverse the last move.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Names, scores and rolls stay in this browser. Tap the recommendation label to see the odds for your next roll and review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>'+(analyticsEnabled?'<h3>Privacy</h3><p>Vercel counts visits and game milestones on this site. Each milestone includes only the player count. Enable Global Privacy Control or Do Not Track in your browser to opt out.</p>':''));
 document.addEventListener('keydown',e=>{
  if($('dialog').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  if(e.key.toLowerCase()==='z'){undo();return}

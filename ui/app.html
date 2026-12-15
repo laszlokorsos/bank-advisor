@@ -35,20 +35,21 @@
 <section aria-label="Game progress" class="progress">
 <div class="round">Round <strong id="round"></strong><span>/ 15</span></div>
 <div id="track" aria-hidden="true"></div>
-<div class="rollcount"><i data-i="die"></i>Roll <strong id="rolls"></strong></div>
-<button id="undo" class="quiet"><i data-i="undo"></i>Undo</button>
+<div class="rollcount">Roll <strong id="rolls"></strong><span class="pair" id="last" role="img" hidden></span></div>
+<button id="undo" class="quiet" aria-keyshortcuts="Z"><i data-i="undo"></i>Undo</button>
 </section>
 <section class="hero" aria-label="Live recommendation" aria-live="polite">
 <!--DICE-->
 <div class="decision">
-<div class="caps"><i data-i="stars"></i><span id="label"></span><button id="info" aria-label="Recommendation details"><i data-i="info"></i></button></div>
+<button type="button" class="caps" id="info" aria-label="Recommendation details" aria-haspopup="dialog"><i data-i="stars"></i><span id="label"></span><i data-i="info"></i></button>
 <h1 id="advice"></h1><p id="reason"></p>
 </div>
 <div class="pot"><div class="caps"><i data-i="coin"></i>Current pot</div><strong id="pot"></strong><p id="risk"></p></div>
 </section>
 <div class="grid">
 <section class="panel entry">
-<div class="title"><h2><i data-i="dice"></i><span id="enter">Enter roll</span></h2><span class="phase" id="phase"></span></div>
+<div class="title"><h2><i data-i="dice"></i><span id="enter">Enter roll</span></h2>
+<span class="phase" id="phase"></span></div>
 <div id="picker">
 <div class="diceRow" role="group" aria-label="First die"><span>Die 1</span><div id="die1"></div></div>
 <div class="diceRow" role="group" aria-label="Second die"><span>Die 2</span><div id="die2"></div></div>
@@ -57,7 +58,7 @@
 <div id="summary" hidden><h3></h3><p></p><button id="advance" class="primary"></button></div>
 </section>
 <section class="panel players">
-<div class="title"><h2><i data-i="users"></i>Players <span id="people"></span></h2><button id="edit" class="quiet"><i data-i="edit"></i>Edit game</button></div>
+<div class="title"><h2><i data-i="users"></i><span id="rosterTitle">Players</span> <span id="people"></span></h2><button id="edit" class="quiet"><i data-i="edit"></i>Edit game</button></div>
 <div id="seats"></div>
 </section>
 </div>

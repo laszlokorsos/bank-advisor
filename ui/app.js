@@ -72,22 +72,29 @@ function commit(s,event){
 function undo(){
  if(timeline.length>1){timeline.pop();save();choice=[0,0];render();$('status').textContent='Last action undone'}
 }
+// Use the same rules for the proposed pot and the recorded result.
+function rollResult(s,a,b){
+ const sum=a+b;
+ if(s.rolls<3){
+  const points=sum===7?70:sum;
+  return {pot:s.pot+points,text:sum===7?'Opening seven · +70':'Safe roll · +'+points};
+ }
+ if(sum===7)return {pot:0,text:'Seven · Bust',bust:true};
+ if(a===b)return {pot:s.pot*2,text:'Doubles · ×2',double:true};
+ return {pot:s.pot+sum,text:'Roll · +'+sum};
+}
 function record(){
  const s=structuredClone(current());
  if(!choice[0]||!choice[1]||s.ended)return;
- const [a,b]=choice,sum=a+b;
+ const roll=rollResult(s,...choice);
  if(s.rolls>=3){
    s.passed??=s.names.map(()=>0);
    s.out.forEach((o,i)=>{if(!o)s.passed[i]=s.pot});
  }
  s.rolls++;
- let text;
- if(s.rolls<=3){
-   const pts=sum===7?70:sum;s.pot+=pts;text=sum===7?'Opening seven · +70':'Safe roll · +'+pts;
- }else if(sum===7){s.ended='bust';s.pot=0;text='Seven · Bust'}
- else if(a===b){s.pot*=2;text='Doubles · ×2'}
- else{s.pot+=sum;text='Roll · +'+sum}
- commit(s,{text,dice:[a,b],side:'Pot '+fmt(s.pot)});
+ s.pot=roll.pot;
+ if(roll.bust)s.ended='bust';
+ commit(s,{text:roll.text,dice:choice,side:'Pot '+fmt(s.pot)});
 }
 function bank(i){
  const s=structuredClone(current());
@@ -111,38 +118,55 @@ function advance(){
 }
 function result(s){
  const best=Math.max(...s.scores);
- let leaders=s.names.filter((n,i)=>s.scores[i]===best);
- return leaders.length>1?leaders.join(' & ')+' tie at '+fmt(best):leaders[0]+(s.scores[0]===best?' win':' wins')+' with '+fmt(best)+' points';
+ const leaders=s.names.filter((n,i)=>s.scores[i]===best);
+ if(leaders.length>3)return leaders.length+' players tie at '+fmt(best)+' points';
+ if(leaders.length>1)return leaders.join(' & ')+' tie at '+fmt(best);
+ return leaders[0]+(leaders[0].toLowerCase()==='you'?' win':' wins')+' with '+fmt(best)+' points';
 }
 function advice(s){
  if(s.ended){
   if(s.rd===15)return ['Final result','Game over',result(s), 'gold'];
   return ['Round '+s.rd+' complete',s.ended==='all'?'All banked':'Bust',s.ended==='all'?'Everyone secured their points.':'Only banked points carry over.',s.ended==='all'?'mint':'#ff9bae'];
  }
- if(s.out[0])return ['Your status','Banked','Your score is locked at '+fmt(s.scores[0])+'. Keep logging the other players.', 'gold'];
- if(s.rolls<3)return ['Opening phase','Roll',(3-s.rolls)+' safe roll'+(s.rolls===2?'':'s')+' left. A seven adds 70 points.','mint'];
+ if(s.out[0])return ['Your status','Banked','Your total is '+fmt(s.scores[0])+'. Keep logging rolls.', 'gold'];
+ if(s.rolls<3)return ['Safe roll '+(s.rolls+1)+' of 3','Roll','Banking opens after roll 3.','mint'];
  const q=predict(s.rd,s.pot,s.scores,s.out,s.rolls,s.history,s.traces,s.won,s.adapt);
  const total=s.scores[0]+s.pot, best=Math.max(...s.scores.slice(1)),gap=total-best;
  const leader=s.names[s.scores.indexOf(best,1)];
  let action=q>=0?'Bank':'Roll';
- let why='Banking puts you at '+fmt(total)+'.';
- if(gap<0)why='Banking leaves you '+fmt(-gap)+' behind '+leader+'.';
- if(gap===0)why='Banking ties '+leader+' at '+fmt(total)+'.';
- if(gap>0)why='Banking puts you '+fmt(gap)+' ahead of '+leader+'.';
+ const margin=gap===0?'tied with ':fmt(Math.abs(gap))+(gap>0?' ahead of ':' behind ');
+ let why='Banking gives you '+fmt(total)+', '+margin+leader+'.';
  const certain=s.rd===15&&(s.out.slice(1).every(Boolean)||s.out.some((v,i)=>v&&s.scores[i]>total));
  if(certain){
    action=gap>0?'Bank':'Roll';
-   why=gap===0?'Banking ties. Five out of six rolls give you the win.':gap>0?'Bank now to win with '+fmt(total)+' points.':'A banked player has more than '+fmt(total)+'. Rolling keeps you in the game.';
+   why=gap===0?'Banking ties. Five out of six rolls put you ahead.':gap>0?'Bank now to win with '+fmt(total)+' points.':'A banked player has more than '+fmt(total)+'. Rolling keeps you in the game.';
  }
  return [certain?'Final round':'AI recommendation',action,why,action==='Bank'?'gold':'mint',q];
 }
 function selectDie(i,n){choice[i]=choice[i]===n?0:n;updateDice()}
+function lastRoll(s){
+ if(!s.rolls)return;
+ for(let i=timeline.length-1;i>=0;i--){
+  const row=timeline[i];
+  if(row.s.rd!==s.rd||row.s.rolls!==s.rolls||row.s.pot!==s.pot)break;
+  if(row.event.dice)return row.event.dice;
+ }
+}
 function updateDice(){
- for(let i=0;i<2;i++)Array.from($('die'+(i+1)).children).forEach((btn,j)=>btn.setAttribute('aria-pressed',choice[i]===j+1));
+ for(let i=0;i<2;i++){
+  const group=$('die'+(i+1));
+  group.parentElement.classList.toggle('next',!choice[i]&&!!choice[1-i]);
+  Array.from(group.children).forEach((btn,j)=>btn.setAttribute('aria-pressed',choice[i]===j+1));
+ }
  const [x,y]=choice,s=current();
- $('log').disabled=!(x&&y)||!!s.ended;
- const effect=s.rolls<3?(x+y===7?'+70':'+'+(x+y)):x+y===7?'Bust':x===y?'Double pot':'+'+(x+y);
- $('log').innerHTML='Log roll'+(x&&y?' &nbsp;·&nbsp; '+effect:'')+icon('arrow');
+ const button=$('log'),ready=x&&y&&!s.ended;
+ button.disabled=!ready;
+ button.classList.remove('bust');
+ if(ready){
+  const roll=rollResult(s,x,y);
+  button.classList.toggle('bust',!!roll.bust);
+  button.innerHTML=roll.bust?'Log seven · Bust':(roll.double?'Log doubles':'Log +'+fmt(roll.pot-s.pot))+icon('arrow')+'Pot '+fmt(roll.pot);
+ }else button.textContent=x||y?'Choose die '+(x?2:1):'Log roll';
 }
 function entry(row){
  const {event:e,s}=row;
@@ -152,20 +176,31 @@ function entry(row){
 function render(){
  const s=current(),fin=s.ended&&s.rd===15;
  $('round').textContent=s.rd;$('rolls').textContent=s.rolls;
+ const dice=lastRoll(s);
+ $('last').hidden=!dice;
+ if(dice){
+  $('last').innerHTML=dice.map(face).join('');
+  $('last').setAttribute('aria-label','Last roll: '+dice.join(' and '));
+ }
  $('track').innerHTML=Array.from({length:15},(_,i)=>'<b class="'+(i+1<s.rd?'done':i+1===s.rd?'current':'')+'"></b>').join('');
  $('undo').disabled=timeline.length===1;
  const [label,rec,why,tone]=advice(s);
  $('label').textContent=label;$('advice').textContent=rec;$('advice').classList.toggle('small',rec.length>5);
  document.querySelector('.decision').style.setProperty('--tone',tone[0]==='#'?tone:'var(--'+tone+')');
  $('reason').textContent=why;$('pot').textContent=fmt(s.pot);
- $('pot').style.fontSize=s.pot>9999?'clamp(22px,3vw,39px)':s.pot>999?'clamp(30px,4vw,53px)':'';
+ $('pot').style.setProperty('--digits',String(s.pot).length);
+ $('pot').classList.toggle('wide',s.pot>=1000000);
  $('risk').textContent=s.ended?'Round over':s.rolls<3?'No bust risk':'1 in 6 bust risk';
- $('phase').textContent=s.ended?'Complete':s.rolls<3?'Safe roll '+(s.rolls+1)+' of 3':'Risk phase';
- $('enter').textContent=s.ended?(fin?'Final standings':'Round complete'):'Enter roll';
+ $('risk').classList.toggle('risky',s.rolls>=3&&!s.ended);
+ $('phase').textContent=s.rolls<3?'7 adds 70':'Doubles ×2';
+ $('enter').textContent=s.ended?(fin?'Game recap':'Round recap'):'Enter roll';
  $('summary').hidden=!s.ended;$('picker').hidden=!!s.ended;
  if(s.ended){
-  document.querySelector('#summary h3').textContent=fin?result(s):s.ended==='bust'?'A seven ended the round.':'Everyone banked.';
-  document.querySelector('#summary p').textContent=fin?'All 15 rounds are complete.':s.out[0]?'Your total is '+fmt(s.scores[0])+' points.':'You scored zero this round. Your total stays at '+fmt(s.scores[0])+'.';
+  const delta=s.won[0],gap=s.scores[0]-Math.max(...s.scores.slice(1));
+  const standing=gap===0?'Tied for first':fmt(Math.abs(gap))+(gap>0?' ahead':' behind');
+  $('phase').textContent=fin?'15 rounds':s.out.filter(Boolean).length+' of '+s.names.length+' banked';
+  document.querySelector('#summary h3').textContent=fin||delta==null?'Your score: '+fmt(s.scores[0]):delta?'You banked '+fmt(delta)+' points':'You scored 0 this round';
+  document.querySelector('#summary p').textContent=(fin||delta==null?'':'Your total is '+fmt(s.scores[0])+' · ')+standing;
   $('advance').innerHTML=(fin?'New game':'Start round '+(s.rd+1))+icon('arrow');
  }
  updateDice();
@@ -173,23 +208,32 @@ function render(){
  const seats=$('seats');seats.replaceChildren();
  const order=s.names.map((_,i)=>i);
  $('people').textContent=order.length;
+ $('rosterTitle').textContent=fin?'Standings':'Players';
  $('format').textContent=order.length+' players · 15 rounds';
  document.querySelector('main').classList.toggle('large',order.length>4);
  if(fin)order.sort((a,b)=>s.scores[b]-s.scores[a]);
  for(let i of order){
   const row=document.createElement('div');row.className='seat';
   const leader=s.scores[i]===Math.max(...s.scores)&&!s.scores.every(p=>p===s.scores[0]);
-  row.innerHTML='<div class="avatar" style="color:'+colors[i%colors.length]+'">'+esc(Array.from(s.names[i])[0].toUpperCase())+'</div><div class="seatname"><span>'+esc(s.names[i])+'</span>'+(leader?icon('crown'):'')+'</div><span class="score">'+fmt(s.scores[i])+'</span>';
-  if(s.out[i]||s.ended){
+  const rank=1+s.scores.filter(p=>p>s.scores[i]).length;
+  const initial=s.names[i]==='Player '+(i+1)?String(i+1):Array.from(s.names[i])[0].toUpperCase();
+  const you=i===0&&s.names[0].toLowerCase()!=='you'?'<small>You</small>':'';
+  const badge=fin?'#'+rank:you||esc(initial);
+  const gain=!fin&&s.out[i]&&s.won[i]>0?'<small class="gain">+'+fmt(s.won[i])+'</small>':'';
+  row.innerHTML='<div class="avatar" style="color:'+colors[i%colors.length]+'">'+badge+'</div><div class="seatname"><span>'+esc(s.names[i])+'</span>'+(fin?you:'')+(leader?icon('crown'):'')+'</div><div class="points"><span class="score">'+fmt(s.scores[i])+'</span>'+gain+'</div>';
+  row.title=s.names[i]+' · '+fmt(s.scores[i])+' points';
+  if(!fin&&(s.out[i]||s.ended)){
     row.innerHTML+=s.out[i]?'<span class="locked">'+icon('check')+'Banked</span>':'<span class="locked out">Busted</span>';
-  }else{
-    const b=document.createElement('button');b.type='button';b.textContent='Bank';b.disabled=s.rolls<3;
-    b.setAttribute('aria-label','Bank for '+s.names[i]);b.title=b.disabled?'Bank after three safe rolls':'Add '+fmt(s.pot)+' points for '+s.names[i];
+  }else if(!fin&&s.rolls>=3){
+    const b=document.createElement('button');b.type='button';b.textContent='Bank';
+    b.setAttribute('aria-label','Bank for '+s.names[i]);b.title='Add '+fmt(s.pot)+' points for '+s.names[i];
     b.onclick=()=>bank(i);row.appendChild(b);
   }
   seats.appendChild(row);
  }
  $('latest').innerHTML=timeline.slice(-3).reverse().map(entry).join('');
+ $('full').hidden=timeline.length<=3;
+ document.querySelector('.activity').hidden=timeline.length===1;
  $('save').innerHTML=storage?icon('save')+'Saved on this device':'Storage unavailable · session only';
 }
 function dialog(title,body,submit){
@@ -201,38 +245,42 @@ function explain(){
  const s=current(),[label,rec,why,tone,q]=advice(s);
  let content='<h3>'+rec+'</h3><p>'+esc(why)+'</p>';
  if(q!=null){
-  content+='<p>Banking locks in '+fmt(s.scores[0]+s.pot)+' points total. A seven would end the round. Doubles would raise the pot to '+fmt(s.pot*2)+'.</p>';
-  if(label!=='Final round')content+='<p>The model compares your position with the active players and those who have banked. It also considers how many risky rolls you’ve taken and how opponents played in earlier rounds.</p>';
+  content+='<div class="odds"><h3>If you roll again</h3><div class="oddsBar" aria-hidden="true"></div>'+
+   '<div>Regular roll <b>Add 3–11</b><span>4 in 6</span></div>'+
+   '<div>Doubles <b>Pot '+fmt(s.pot*2)+'</b><span>1 in 6</span></div>'+
+   '<div>Seven <b>Round ends</b><span>1 in 6</span></div></div>';
+  if(label!=='Final round')content+='<p>The model aims for first place. It weighs the pot, the standings, who is still in and how many rounds remain.</p>';
   if(s.names.length===4&&s.adapt&&label!=='Final round'){
    const adjusted=earlyFactor(s.scores,s.out,s.history||[],s.traces||[],s.won);
    content+='<p>'+(adjusted?'Early banking detected. The advisor has adjusted this decision using the banks you’ve logged.':'Using the standard model for this decision.')+'</p>';
   }
-  content+='<h3>Opponent history</h3>';
   if(s.history?.slice(1).some(h=>h.some(v=>v!=null))){
-   content+='<table><thead><tr><th>Player</th><th>Banked</th><th>Avg. pot</th></tr></thead><tbody>';
+   content+='<h3>Opponent history</h3><table><thead><tr><th>Player</th><th>Banked</th><th>Avg. pot</th></tr></thead><tbody>';
    s.names.slice(1).forEach((name,i)=>{
     const h=(s.history[i+1]||[]).filter(x=>x!=null),banks=h.filter(v=>v>0);
     content+='<tr><td>'+esc(name)+'</td><td>'+(h.length?banks.length+' of '+h.length:'—')+'</td><td>'+(banks.length?fmt(Math.round(banks.reduce((a,b)=>a+b,0)/banks.length)):'—')+'</td></tr>';
    });
    content+='</tbody></table><p>Only completed rounds with known outcomes count. The advisor compares the largest pot each opponent passed up with the smallest pot they banked. It also checks whether they tend to wait a fixed number of rolls.</p>';
-  }else content+='<p>No completed rounds logged yet. The advisor starts tracking each player as you play.</p>';
+  }
  }else if(s.out[0]&&!s.ended)content+='<p>Log remaining rolls and banks until the round ends. Advice resumes when you can decide again.</p>';
  else if(!s.ended)content+='<p>Banking becomes available after three safe rolls. You’ll see the model’s recommendation then.</p>';
  dialog('Decision details',content);
 }
 function setup(fresh){
  const s=current();
- let body='<p>'+(fresh?'Choose 2–12 players for 15 rounds. You play first in the list. Starting over replaces the saved game.':'Use total scores including points already banked this round. The first seat is yours.')+'</p>';
+ let body='<p>'+(fresh?'Set up 2–12 players for 15 rounds. Starting over replaces the saved game.':'Include points already banked in each score.')+'</p>';
  const num=(label,key,val,min,max)=>'<label>'+label+'<input id="'+key+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" required value="'+val+'"></label>';
  if(!fresh)body+='<div class="fields">'+num('Round','er',s.rd,1,15)+num('Rolls so far','en',s.rolls,0,10000)+num('Pot','ep',s.pot,0,999999999)+'</div>';
  body+='<div class="count"><label for="count">Players at the table</label><div><button type="button" id="less" aria-label="Remove last player">−</button><select id="count" aria-label="Number of players">'+Array.from({length:11},(_,i)=>'<option'+(i+2===s.names.length?' selected':'')+'>'+(i+2)+'</option>').join('')+'</select><button type="button" id="more" aria-label="Add player">+</button></div></div>';
+ body+='<div class="fields columns" aria-hidden="true"><span class="name">Name</span>'+(!fresh?'<span>Score</span><span class="check">Banked</span>':'')+'</div>';
  Array.from({length:12},(_,i)=>s.names[i]||('Player '+(i+1))).forEach((name,i)=>{
-  body+='<div class="fields roster"><label class="name">'+(i?'Player '+(i+1):'Your name')+'<input required maxlength="18" id="name'+i+'" value="'+esc(name)+'"></label>';
-  if(!fresh)body+=num('Score','score'+i,s.scores[i]??0,0,999999999)+'<label class="check">Banked<input id="out'+i+'" type="checkbox" '+(s.out[i]?'checked':'')+'></label>';
+  const seat=i?'Player '+(i+1):'Your';
+  body+='<div class="fields roster"><label class="name"><small>'+(i?i+1:'You')+'</small><input aria-label="'+seat+' name" required maxlength="18" id="name'+i+'" value="'+esc(name)+'"></label>';
+  if(!fresh)body+=num('<span class="sr">'+seat+' score</span>','score'+i,s.scores[i]??0,0,999999999)+'<label class="check"><input aria-label="'+seat+' banked" id="out'+i+'" type="checkbox" '+(s.out[i]?'checked':'')+'></label>';
   body+='</div>';
  });
- body+='<label class="adapt" id="adaptive"><input type="checkbox" id="adapt" '+(s.adapt?'checked':'')+'><span>Adapt to early banking<small>Use banking patterns at four-player tables. Turn off if opponents usually adjust to the standings.</small></span></label>';
- body+='<div id="err" role="alert"></div><button class="primary">'+(fresh?'Start new game':'Save changes')+'</button>';
+ body+='<label class="adapt" id="adaptive"><input type="checkbox" id="adapt" '+(s.adapt?'checked':'')+'><span>Adapt to early banking<small>Use opponents’ past banks to adjust advice.</small></span></label>';
+ body+='<div class="submitBar"><div id="err" role="alert"></div><button class="primary">'+(fresh?'Start new game':'Save changes')+'</button></div>';
  dialog(fresh?'New game':'Edit game',body,()=>{
    const ids=Array.from({length:+$('count').value},(_,i)=>i),names=ids.map(i=>$('name'+i).value.trim());
    const error=t=>$('err').textContent=t;
@@ -266,6 +314,9 @@ function setup(fresh){
   $('less').disabled=count<=2;$('more').disabled=count>=12;
  }
  $('count').onchange=resize;
+ $('body').querySelectorAll('input:not([type=checkbox])').forEach(input=>{
+  input.addEventListener('focus',()=>input.select());
+ });
  $('less').onclick=()=>{$('count').value=+$('count').value-1;resize()};
  $('more').onclick=()=>{$('count').value=+$('count').value+1;resize()};
  resize();
@@ -278,7 +329,7 @@ $('close').onclick=()=>$('dialog').close();
 $('undo').onclick=undo;$('log').onclick=record;$('info').onclick=explain;
 $('advance').onclick=()=>current().rd===15?setup(true):advance();
 $('full').onclick=()=>dialog('Game log',timeline.slice().reverse().map(entry).join(''));
-$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Select one face in each row and tap Log roll. On a keyboard, type both numbers and press Enter. Use Undo to reverse the last action or Edit game to enter your current position.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Names, scores and rolls stay in this browser. Tap the info icon beside a recommendation to review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>'+(analyticsEnabled?'<h3>Privacy</h3><p>Vercel counts visits and game milestones on this site. Each milestone includes only the player count. Enable Global Privacy Control or Do Not Track in your browser to opt out.</p>':''));
+$('help').onclick=()=>dialog('How to play','<h3>Follow your physical dice</h3><p>Choose New game to set 2–12 players, or Edit game to change the current table. Reducing the count removes players from the end of the list.</p><p>Choose one face in each row. Check the preview, then tap the log button. The last pair appears beside the roll count. On a keyboard, type both numbers and press Enter. Use Undo or press Z to reverse the last move.</p><h3>First three rolls</h3><p>Add the dice to the shared pot. A seven adds 70, and doubles count at face value.</p><h3>Bank or roll</h3><p>After three rolls, check the recommendation before anyone announces a decision. Tap Bank beside every player who cashes out. Each receives the full pot and sits out until the next round. The pot stays in play for everyone else.</p><p>Once you mark a player banked, the advisor treats them as already out. For simultaneous decisions, use the call shown before you start marking banks.</p><h3>Risk phase</h3><p>Doubles double the pot. A seven ends the round, and unbanked players get zero. Any other roll adds its sum. You can keep logging rolls after banking.</p><h3>Finish</h3><p>Play 15 rounds. Highest total wins. Names, scores and rolls stay in this browser. Tap the recommendation label to see the odds for your next roll and review past banks. Starting a new game or editing the round number clears opponent history. Editing a name resets that seat’s history.</p>'+(analyticsEnabled?'<h3>Privacy</h3><p>Vercel counts visits and game milestones on this site. Each milestone includes only the player count. Enable Global Privacy Control or Do Not Track in your browser to opt out.</p>':''));
 document.addEventListener('keydown',e=>{
  if($('dialog').open||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  if(e.key.toLowerCase()==='z'){undo();return}
