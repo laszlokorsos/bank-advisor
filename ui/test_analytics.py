@@ -1,6 +1,7 @@
 """Exercise the production URL with a local tracker stub. No requests leave the test."""
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -38,6 +39,9 @@ with sync_playwright() as pw:
         if req.resource_type == 'document':
             route.fulfill(path='public/index.html', content_type='text/html',
                           headers={h['key']: h['value'] for h in headers})
+        elif (urlsplit(req.url).hostname in ('bank.korsos.com', 'localhost')
+              and urlsplit(req.url).path in ('/favicon.svg', '/favicon.ico', '/site.webmanifest')):
+            route.fulfill(path='public' + urlsplit(req.url).path)
         elif req.url == tracker:
             scripts.append(req.url)
             if block_script:
